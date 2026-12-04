@@ -74,7 +74,7 @@
       []
     ],
     [
-      "oled:VCC",
+      "oled:VIN",
       "esp:3V3",
       "red",
       []
@@ -86,13 +86,13 @@
       []
     ],
     [
-      "oled:SDA",
+      "oled:DATA",
       "esp:21",
       "green",
       []
     ],
     [
-      "oled:SCL",
+      "oled:CLK",
       "esp:22",
       "yellow",
       []
