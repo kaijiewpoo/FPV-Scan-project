@@ -12,6 +12,13 @@ static Detector<CHANNELS> detector(ON_MARGIN, OFF_MARGIN, ON_SWEEPS, OFF_SWEEPS)
 static int rssi[CHANNELS];
 static bool muted = false;
 
+#ifdef SIMULATE
+// โหมดจำลอง (ไม่มี RX5808): potentiometer ที่ PIN_RSSI แทนความแรงสัญญาณที่ช่อง F4
+// ช่องอื่นเป็นสัญญาณรบกวนสุ่ม
+constexpr int SIM_FREQ_MHZ = 5800;
+static int simFreq = 0;
+#endif
+
 static void sendBit(bool b) {
     digitalWrite(PIN_RX_DATA, b);
     delayMicroseconds(1);
@@ -23,6 +30,9 @@ static void sendBit(bool b) {
 
 // เฟรม 25 บิต ส่ง LSB ก่อน: ที่อยู่ 4 บิต, บิตเขียน 1, ข้อมูล 20 บิต
 static void tune(int freqMhz) {
+#ifdef SIMULATE
+    simFreq = freqMhz;
+#endif
     const uint32_t data = rtc6715Register(freqMhz);
     digitalWrite(PIN_RX_SS, LOW);
     for (int i = 0; i < 4; i++) sendBit((0x01 >> i) & 1);
@@ -32,6 +42,10 @@ static void tune(int freqMhz) {
 }
 
 static int readRssi() {
+#ifdef SIMULATE
+    const int noise = 500 + random(-30, 31);
+    return simFreq == SIM_FREQ_MHZ ? max(noise, (int)analogRead(PIN_RSSI)) : noise;
+#endif
     long sum = 0;
     for (int i = 0; i < RSSI_SAMPLES; i++) sum += analogRead(PIN_RSSI);
     return sum / RSSI_SAMPLES;
@@ -53,7 +67,17 @@ static void pollMute() {
 static void updateAlarm() {
     const bool pulse = detector.strongest() >= 0 && (millis() % 400) < 150;
     digitalWrite(PIN_LED, pulse);
+#ifdef SIMULATE
+    // บัซเซอร์ของ Wokwi ต้องป้อนความถี่จึงมีเสียง
+    static bool sounding = false;
+    if ((pulse && !muted) != sounding) {
+        sounding = !sounding;
+        if (sounding) tone(PIN_BUZZER, 2000);
+        else noTone(PIN_BUZZER);
+    }
+#else
     digitalWrite(PIN_BUZZER, pulse && !muted);
+#endif
 }
 
 static void draw() {
