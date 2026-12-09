@@ -227,15 +227,14 @@ sec = doc.add_section(WD_SECTION.NEW_PAGE); margins(sec); unlink(sec); sec.diffe
 clear(sec.header); hp = sec.header.paragraphs[0]; hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT; fld(hp, "PAGE")
 clear(sec.footer); clear(sec.first_page_header); clear(sec.first_page_footer)
 doc.add_paragraph("เอกสารอ้างอิง", style="Heading 1")
-para("[รวมรายการอ้างอิงของบทที่ 1–5 เรียงตามลำดับที่อ้างครั้งแรก ตามระบบตัวเลข [1], [2], … และเลือกรูปแบบรายการตามที่อาจารย์กำหนด "
-     "บทที่ 1 และ 2 ใช้เลขอ้างอิงคนละชุด ต้องรวมและเรียงเลขใหม่ก่อนส่ง]", indent=False)
+refs = {}
 for f in ("chapter1.md", "chapter2.md"):
-    md = (HERE / f).read_text(encoding="utf-8")
-    part = md.split("## เอกสารอ้างอิง")[1]
-    para(f"— จาก {f} —", indent=False)
+    part = (HERE / f).read_text(encoding="utf-8").split("## เอกสารอ้างอิง")[1]
     for ln in part.splitlines():
-        if ln.startswith("[") and "]" in ln[:5]:
-            p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(1.5); p.paragraph_format.first_line_indent = Cm(-1.5)
-            inline(p, ln)
+        m = re.match(r"\[(\d+)\] ", ln)
+        if m: refs[int(m[1])] = ln
+for n in sorted(refs):
+    p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(1.5); p.paragraph_format.first_line_indent = Cm(-1.5)
+    inline(p, refs[n])
 
 out = HERE / "thesis-ch1-5.docx"; doc.save(out); print("saved", out)
