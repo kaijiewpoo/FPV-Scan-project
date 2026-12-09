@@ -36,7 +36,7 @@
 <p align="center"><img src="docs/images/concept-handheld.svg" width="640" alt="ภาพร่างเครื่องพกพา 3 เสาอากาศ จอ OLED ไฟ ปุ่มปิดเสียง และบัซเซอร์"></p>
 
 - ภาพร่างด้านบนคือแนวคิดเครื่องพกพา: 3 เสา (1.2 / 3.3 / 5.8 GHz), จอ OLED แสดงช่องที่พบ, ไฟ, ปุ่มปิดเสียง และบัซเซอร์
-- [โมเดล 3D แบบหมุนดูได้](model/fpv_detector_landscape_exploded_3d.html) ดาวน์โหลดแล้วเปิดในเบราว์เซอร์ (ต้องต่อเน็ต) เป็นโมเดลแนวคิด ไม่ใช่ไฟล์สำหรับพิมพ์
+- [เปิดดูโมเดล 3D ออนไลน์](https://htmlpreview.github.io/?https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/model/fpv_detector_landscape_exploded_3d.html) (หมุนดูได้ ต้องต่อเน็ต) หรือ[ดาวน์โหลดไฟล์](model/fpv_detector_landscape_exploded_3d.html)ไปเปิดเอง เป็นโมเดลแนวคิด ไม่ใช่ไฟล์สำหรับพิมพ์
 - วงจรจำลองบน Wokwi ดู [firmware/README.md](firmware/README.md)
 
 ## สถานะ
