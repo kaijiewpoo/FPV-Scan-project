@@ -1,0 +1,23 @@
+<section id="architecture" class="light" lang="th">
+<p class="eyebrow">การออกแบบระบบ</p>
+<h2>เสาอากาศ 3 ย่าน เข้าสู่ ESP32 เครื่องเดียว</h2>
+<div class="flow">
+<div class="col" style="width:560px">
+<div class="box b12"><p class="name">1.2 GHz</p><p class="sub">เครื่องรับย่านต่ำ</p><p class="state">ยังไม่ทำ</p></div>
+<div class="box b33"><p class="name">3.3 GHz</p><p class="sub">เครื่องรับย่านกลาง</p><p class="state">ยังไม่ทำ</p></div>
+<div class="box b58"><p class="name">5.8 GHz</p><p class="sub">RX5808 (RTC6715)</p><p class="state">เฟส 1</p></div>
+</div>
+<div class="arrow" style="width:140px"><x-shape kind="arrow-right" style="width:100px;height:50px;background:#5A6470"></x-shape></div>
+<div class="mcu" style="width:600px">
+<p class="name">ESP32</p>
+<p class="sub">สั่งจูนความถี่ผ่าน SPI อ่านค่า RSSI สแกนทุกช่อง และตัดสินผลการตรวจจับ</p>
+</div>
+<div class="arrow" style="width:140px"><x-shape kind="arrow-right" style="width:100px;height:50px;background:#5A6470"></x-shape></div>
+<div class="col" style="width:224px;gap:28px">
+<div class="box" style="padding:0 20px"><p class="name" style="font-size:28px">OLED</p></div>
+<div class="box" style="padding:0 20px"><p class="name" style="font-size:28px">เสียง/ไฟ</p></div>
+<div class="box" style="padding:0 20px"><p class="name" style="font-size:28px">ปุ่มปิดเสียง</p></div>
+</div>
+</div>
+<aside>เฟส 1 ทำเฉพาะย่าน 5.8 GHz ก่อน อีกสองย่านใช้สถาปัตยกรรมเดียวกันและเพิ่มเครื่องรับภายหลัง</aside>
+</section>
