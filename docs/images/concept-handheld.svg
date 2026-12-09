@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" font-family="Segoe UI,Arial,sans-serif">
+<rect width="800" height="440" rx="20" fill="#12202E"/>
+<g stroke="#7FB4F0" stroke-width="6" stroke-linecap="round">
+<line x1="250" y1="120" x2="215" y2="30"/><line x1="400" y1="120" x2="400" y2="22"/><line x1="550" y1="120" x2="585" y2="30"/></g>
+<g fill="#7FB4F0" font-size="18" text-anchor="middle"><text x="215" y="22">1.2 GHz</text><text x="400" y="14">3.3 GHz</text><text x="585" y="22">5.8 GHz</text></g>
+<rect x="190" y="120" width="420" height="290" rx="36" fill="#1B2E40" stroke="#4B6781" stroke-width="4"/>
+<rect x="240" y="150" width="320" height="110" rx="10" fill="#0B141D" stroke="#2C4258" stroke-width="3"/>
+<text x="260" y="190" fill="#1D9E75" font-size="26" font-weight="700">ALERT  F4 5800 MHz</text>
+<g fill="#1D9E75"><rect x="260" y="212" width="14" height="30"/><rect x="282" y="226" width="14" height="16"/><rect x="304" y="200" width="14" height="42"/><rect x="326" y="230" width="14" height="12"/><rect x="348" y="190" width="14" height="52" fill="#EF9F27"/><rect x="370" y="228" width="14" height="14"/><rect x="392" y="222" width="14" height="20"/></g>
+<circle cx="270" cy="320" r="22" fill="#E24B4A"/><text x="270" y="368" fill="#A9B7C6" font-size="18" text-anchor="middle">LED</text>
+<rect x="360" y="298" width="80" height="44" rx="22" fill="#378ADD"/><text x="400" y="368" fill="#A9B7C6" font-size="18" text-anchor="middle">MUTE</text>
+<g fill="#A9B7C6"><circle cx="530" cy="320" r="26"/></g><text x="530" y="368" fill="#A9B7C6" font-size="18" text-anchor="middle">BUZZER</text>
+<text x="400" y="395" fill="#7F93A8" font-size="15" text-anchor="middle">Concept drawing (not to scale)</text>
+</svg>
