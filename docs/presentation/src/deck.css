@@ -1,0 +1,71 @@
+section{padding:128px 128px 160px;display:flex;flex-direction:column;counter-increment:page;font-family:'Noto Sans Thai',Arial,sans-serif;line-height:1.4}
+section.light{background:#F7F6F1;color:#12202E}
+section.dark{background:#12202E;color:#F7F6F1}
+section::before{content:"FPV-SCAN · Project Draft";position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;line-height:1}
+section::after{content:counter(page);position:absolute;right:128px;bottom:64px;width:120px;text-align:right;font-size:24px;line-height:1}
+section.light::before,section.light::after{color:#5A6470}
+section.dark::before,section.dark::after{color:#A9B7C6}
+section.cover::before,section.cover::after{content:none}
+
+.eyebrow{font-size:26px;font-weight:600;letter-spacing:2px;line-height:1.3}
+.light .eyebrow{color:#1F5FA8}
+.dark .eyebrow{color:#7FB4F0}
+h2{font-size:64px;font-weight:600;line-height:1.25;margin-top:12px}
+h1{font-size:96px;font-weight:600;line-height:1.2}
+.lead{font-size:32px;line-height:1.55}
+.light .muted{color:#5A6470}
+.dark .muted{color:#A9B7C6}
+
+.cards{display:flex;gap:32px;margin-top:48px}
+.card{flex:1;background:#FDFCF8;border:1px solid #DAD8CF;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.dark .card{background:#1B2E40;border-color:#2C4258}
+.card h3{font-size:40px;font-weight:600;line-height:1.3}
+.card .desc{font-size:30px;line-height:1.5}
+.light .card .desc{color:#3E4854}
+.dark .card .desc{color:#C9D5E1}
+.card .num{font-size:88px;font-weight:600;line-height:1}
+.light .card .num{color:#1F5FA8}
+.dark .card .num{color:#7FB4F0}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:48px}
+
+.list{font-size:32px;line-height:1.6;padding-left:0}
+.list li{margin-top:14px}
+
+.callout{margin-top:40px;padding:28px 36px;border-radius:16px;font-size:30px;line-height:1.5}
+.light .callout{background:#E7EEF7;color:#12202E;border-left:10px solid #1F5FA8}
+.dark .callout{background:#1B2E40;color:#F7F6F1;border-left:10px solid #7FB4F0}
+
+.flow{display:flex;align-items:center;margin-top:48px}
+.col{display:flex;flex-direction:column;gap:28px}
+.box{background:#FDFCF8;border:1px solid #DAD8CF;border-left:12px solid #5A6470;border-radius:16px;padding:0 32px;height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.box .name{font-size:32px;font-weight:600;line-height:1.3}
+.box .sub{font-size:26px;line-height:1.3;color:#5A6470}
+.box .state{font-size:24px;font-weight:600;line-height:1.3;color:#1F5FA8}
+.b12{border-left-color:#1D9E75}
+.b33{border-left-color:#EF9F27}
+.b58{border-left-color:#378ADD}
+.mcu{background:#12202E;color:#F7F6F1;border-radius:20px;padding:0 32px;height:506px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.mcu .name{font-size:56px;font-weight:600;line-height:1.2}
+.mcu .sub{font-size:28px;line-height:1.5;color:#C9D5E1}
+.arrow{display:flex;justify-content:center;align-items:center}
+
+table.t{width:100%;margin-top:40px;color:#12202E}
+
+.tiles{display:flex;gap:32px;margin-top:56px}
+.tile{flex:1;border-radius:24px;padding:48px 40px;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.light .tile{background:#FDFCF8;border:1px solid #DAD8CF}
+.dark .tile{background:#1B2E40;border:1px solid #2C4258}
+.tile h3{font-size:44px;font-weight:600;line-height:1.25}
+.tile .tag{font-size:26px;font-weight:600;line-height:1.3}
+.light .tile .tag{color:#5A6470}
+.dark .tile .tag{color:#A9B7C6}
+.big{font-size:150px;font-weight:600;line-height:1}
+.light .big{color:#1F5FA8}
+.dark .big{color:#7FB4F0}
+.ico{width:72px;height:72px}
+.light .ico{color:#1F5FA8}
+.dark .ico{color:#7FB4F0}
+.pill{font-size:26px;font-weight:600;line-height:1;padding:12px 24px;border-radius:999px}
+.p-on{background:#1D9E75;color:#0B2A20}
+.p-off{background:#E4E1D6;color:#3E4854}

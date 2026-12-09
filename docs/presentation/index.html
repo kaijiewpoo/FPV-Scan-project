@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPV-SCAN Project Draft Presentation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..700&display=swap">
+<style>
+section{padding:128px 128px 160px;display:flex;flex-direction:column;counter-increment:page;font-family:'Noto Sans Thai',Arial,sans-serif;line-height:1.4}
+section.light{background:#F7F6F1;color:#12202E}
+section.dark{background:#12202E;color:#F7F6F1}
+section::before{content:"FPV-SCAN · Project Draft";position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;line-height:1}
+section::after{content:counter(page);position:absolute;right:128px;bottom:64px;width:120px;text-align:right;font-size:24px;line-height:1}
+section.light::before,section.light::after{color:#5A6470}
+section.dark::before,section.dark::after{color:#A9B7C6}
+section.cover::before,section.cover::after{content:none}
+
+.eyebrow{font-size:26px;font-weight:600;letter-spacing:2px;line-height:1.3}
+.light .eyebrow{color:#1F5FA8}
+.dark .eyebrow{color:#7FB4F0}
+h2{font-size:64px;font-weight:600;line-height:1.25;margin-top:12px}
+h1{font-size:96px;font-weight:600;line-height:1.2}
+.lead{font-size:32px;line-height:1.55}
+.light .muted{color:#5A6470}
+.dark .muted{color:#A9B7C6}
+
+.cards{display:flex;gap:32px;margin-top:48px}
+.card{flex:1;background:#FDFCF8;border:1px solid #DAD8CF;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.dark .card{background:#1B2E40;border-color:#2C4258}
+.card h3{font-size:40px;font-weight:600;line-height:1.3}
+.card .desc{font-size:30px;line-height:1.5}
+.light .card .desc{color:#3E4854}
+.dark .card .desc{color:#C9D5E1}
+.card .num{font-size:88px;font-weight:600;line-height:1}
+.light .card .num{color:#1F5FA8}
+.dark .card .num{color:#7FB4F0}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:48px}
+
+.list{font-size:32px;line-height:1.6;padding-left:0}
+.list li{margin-top:14px}
+
+.callout{margin-top:40px;padding:28px 36px;border-radius:16px;font-size:30px;line-height:1.5}
+.light .callout{background:#E7EEF7;color:#12202E;border-left:10px solid #1F5FA8}
+.dark .callout{background:#1B2E40;color:#F7F6F1;border-left:10px solid #7FB4F0}
+
+.flow{display:flex;align-items:center;margin-top:48px}
+.col{display:flex;flex-direction:column;gap:28px}
+.box{background:#FDFCF8;border:1px solid #DAD8CF;border-left:12px solid #5A6470;border-radius:16px;padding:0 32px;height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.box .name{font-size:32px;font-weight:600;line-height:1.3}
+.box .sub{font-size:26px;line-height:1.3;color:#5A6470}
+.box .state{font-size:24px;font-weight:600;line-height:1.3;color:#1F5FA8}
+.b12{border-left-color:#1D9E75}
+.b33{border-left-color:#EF9F27}
+.b58{border-left-color:#378ADD}
+.mcu{background:#12202E;color:#F7F6F1;border-radius:20px;padding:0 32px;height:506px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.mcu .name{font-size:56px;font-weight:600;line-height:1.2}
+.mcu .sub{font-size:28px;line-height:1.5;color:#C9D5E1}
+.arrow{display:flex;justify-content:center;align-items:center}
+
+table.t{width:100%;margin-top:40px;color:#12202E}
+
+.tiles{display:flex;gap:32px;margin-top:56px}
+.tile{flex:1;border-radius:24px;padding:48px 40px;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.light .tile{background:#FDFCF8;border:1px solid #DAD8CF}
+.dark .tile{background:#1B2E40;border:1px solid #2C4258}
+.tile h3{font-size:44px;font-weight:600;line-height:1.25}
+.tile .tag{font-size:26px;font-weight:600;line-height:1.3}
+.light .tile .tag{color:#5A6470}
+.dark .tile .tag{color:#A9B7C6}
+.big{font-size:150px;font-weight:600;line-height:1}
+.light .big{color:#1F5FA8}
+.dark .big{color:#7FB4F0}
+.ico{width:72px;height:72px}
+.light .ico{color:#1F5FA8}
+.dark .ico{color:#7FB4F0}
+.pill{font-size:26px;font-weight:600;line-height:1;padding:12px 24px;border-radius:999px}
+.p-on{background:#1D9E75;color:#0B2A20}
+.p-off{background:#E4E1D6;color:#3E4854}
+
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage section{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;visibility:hidden}
+#stage section.on{visibility:visible}
+section aside{display:none}
+.ico{width:72px;height:72px;flex:none}
+#hint{position:fixed;right:12px;bottom:8px;font:14px sans-serif;color:#889;opacity:.7}
+@media print{
+ @page{size:1920px 1080px;margin:0}
+ html,body{overflow:visible;height:auto;background:none}
+ #stage{position:static;transform:none!important;height:auto}
+ #stage section{position:relative;visibility:visible;break-after:page}
+ #hint{display:none}
+}
+</style></head><body>
+<div id="stage">
+<section id="cover" class="dark cover" style="justify-content:space-between">
+<div>
+<p class="eyebrow">PROJECT DRAFT</p>
+<h1 style="margin-top:32px">ระบบตรวจจับสัญญาณวิดีโอโดรน FPV</h1>
+<p style="font-size:56px;font-weight:600;line-height:1.35;margin-top:16px;color:#C9D5E1">แบบ passive ด้วยเครื่องรับพกพา 3 ย่านความถี่</p>
+<p class="muted" style="font-size:32px;margin-top:32px">Passive Analog FPV Drone Video Signal Detector (Handheld, 3-band)</p>
+</div>
+<div style="display:flex;gap:96px;align-items:flex-end">
+<div>
+<p class="eyebrow">ชื่อเรียกเครื่อง</p>
+<p style="font-size:44px;font-weight:600;margin-top:8px">FPV-SCAN</p>
+</div>
+<div>
+<p class="eyebrow">ผู้จัดทำ</p>
+<p style="font-size:32px;margin-top:8px">[ชื่อ-นามสกุล / รหัสนักศึกษา]</p>
+</div>
+<div>
+<p class="eyebrow">อาจารย์ที่ปรึกษา</p>
+<p style="font-size:32px;margin-top:8px">[ชื่ออาจารย์]</p>
+</div>
+</div>
+<aside>เสนอร่างโครงงานเครื่องพกพาแบบรับอย่างเดียว ตรวจจับสัญญาณวิดีโอโดรน FPV อนาล็อก 3 ย่าน ใช้เวลาประมาณ 16 สัปดาห์ ช่อง [ ] คือข้อมูลที่ต้องกรอกก่อนนำเสนอ</aside>
+</section>
+
+<section id="problem" class="light" lang="th">
+<p class="eyebrow">ที่มา</p>
+<h2>โดรน FPV เร็ว เล็ก และมองเห็นช้า</h2>
+<div class="tiles"><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><h3>ตาเห็นช้า</h3><p class="tag">บินต่ำ เร็ว</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><h3>ส่งวิดีโอตลอด</h3><p class="tag">สัญญาณอนาล็อก</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><h3>ฟังอย่างเดียว</h3><p class="tag">ไม่ส่งคลื่นรบกวน</p></div></div>
+<aside>ตรวจได้เฉพาะโดรนวิดีโออนาล็อก โดรนดิจิทัลและไฟเบอร์ตรวจไม่ได้ เป็นเครื่องต้นแบบเพื่อการศึกษา</aside>
+</section>
+<section id="objectives" class="light" lang="th">
+<p class="eyebrow">วัตถุประสงค์</p>
+<h2>ต้นแบบที่ตรวจจับและเตือนได้</h2>
+<div class="tiles"><div class="tile"><p class="big">1</p><h3>ออกแบบ</h3><p class="tag">3 ย่าน · ESP32</p></div><div class="tile"><p class="big">2</p><h3>ตรวจจับ</h3><p class="tag">สแกนทุกช่อง</p></div><div class="tile"><p class="big">3</p><h3>แจ้งเตือน</h3><p class="tag">จอ · เสียง · ไฟ</p></div><div class="tile"><p class="big">4</p><h3>ทดสอบ</h3><p class="tag">รายงานตามจริง</p></div></div>
+<aside>ตัวชี้วัดเชิงตัวเลขจะกำหนดร่วมกับอาจารย์</aside>
+</section>
+<section id="scope" class="light" lang="th">
+<p class="eyebrow">ขอบเขต</p>
+<h2>3 ย่านความถี่ เริ่มที่ 5.8 GHz</h2>
+<div class="tiles"><div class="tile" style="align-items:center;gap:32px"><p class="big" style="font-size:120px">1.2</p><p class="tag" style="font-size:32px">GHz</p><p class="pill p-off">ภายหลัง</p></div><div class="tile" style="align-items:center;gap:32px"><p class="big" style="font-size:120px">3.3</p><p class="tag" style="font-size:32px">GHz</p><p class="pill p-off">ภายหลัง</p></div><div class="tile" style="align-items:center;gap:32px"><p class="big" style="font-size:120px">5.8</p><p class="tag" style="font-size:32px">GHz</p><p class="pill p-on">เฟส 1</p></div></div>
+<p class="callout" style="font-size:32px">ไม่ครอบคลุม: โดรนดิจิทัล · ไฟเบอร์ · การระบุตำแหน่ง · การรบกวนสัญญาณ</p>
+<aside>ข้อกำหนด กสทช. ยังไม่ได้ตรวจสอบ</aside>
+</section>
+<section id="architecture" class="light" lang="th">
+<p class="eyebrow">การออกแบบระบบ</p>
+<h2>เสาอากาศ 3 ย่าน เข้าสู่ ESP32 เครื่องเดียว</h2>
+<div class="flow">
+<div class="col" style="width:560px">
+<div class="box b12"><p class="name">1.2 GHz</p><p class="sub">เครื่องรับย่านต่ำ</p><p class="state">ยังไม่ทำ</p></div>
+<div class="box b33"><p class="name">3.3 GHz</p><p class="sub">เครื่องรับย่านกลาง</p><p class="state">ยังไม่ทำ</p></div>
+<div class="box b58"><p class="name">5.8 GHz</p><p class="sub">RX5808 (RTC6715)</p><p class="state">เฟส 1</p></div>
+</div>
+<div class="arrow" style="width:140px"><svg width="100" height="50" viewBox="0 0 100 50"><polygon points="0,15 60,15 60,0 100,25 60,50 60,35 0,35" fill="#5A6470"/></svg></div>
+<div class="mcu" style="width:600px">
+<p class="name">ESP32</p>
+<p class="sub">สั่งจูนความถี่ผ่าน SPI อ่านค่า RSSI สแกนทุกช่อง และตัดสินผลการตรวจจับ</p>
+</div>
+<div class="arrow" style="width:140px"><svg width="100" height="50" viewBox="0 0 100 50"><polygon points="0,15 60,15 60,0 100,25 60,50 60,35 0,35" fill="#5A6470"/></svg></div>
+<div class="col" style="width:224px;gap:28px">
+<div class="box" style="padding:0 20px"><p class="name" style="font-size:28px">OLED</p></div>
+<div class="box" style="padding:0 20px"><p class="name" style="font-size:28px">เสียง/ไฟ</p></div>
+<div class="box" style="padding:0 20px"><p class="name" style="font-size:28px">ปุ่มปิดเสียง</p></div>
+</div>
+</div>
+<aside>เฟส 1 ทำเฉพาะย่าน 5.8 GHz ก่อน อีกสองย่านใช้สถาปัตยกรรมเดียวกันและเพิ่มเครื่องรับภายหลัง</aside>
+</section>
+
+<section id="detection" class="dark" lang="th">
+<p class="eyebrow">หลักการตรวจจับ</p>
+<h2>ช่องไหนสูงเกินเกณฑ์ แสดงว่ามีสัญญาณ</h2>
+<div style="position:relative;width:1664px;height:460px;margin-top:56px">
+<svg aria-label="กราฟแท่งระดับสัญญาณ 40 ช่อง มีหนึ่งช่องสูงเกินเส้นเกณฑ์" width="1664" height="400" viewBox="0 0 1664 400" style="position:absolute;left:0;top:20px"><rect x="4.0" y="335" width="34" height="65" rx="4" fill="#4B6781"/><rect x="45.6" y="313" width="34" height="87" rx="4" fill="#4B6781"/><rect x="87.2" y="316" width="34" height="84" rx="4" fill="#4B6781"/><rect x="128.8" y="342" width="34" height="58" rx="4" fill="#4B6781"/><rect x="170.4" y="327" width="34" height="73" rx="4" fill="#4B6781"/><rect x="212.0" y="312" width="34" height="88" rx="4" fill="#4B6781"/><rect x="253.6" y="320" width="34" height="80" rx="4" fill="#4B6781"/><rect x="295.2" y="310" width="34" height="90" rx="4" fill="#4B6781"/><rect x="336.8" y="313" width="34" height="87" rx="4" fill="#4B6781"/><rect x="378.4" y="346" width="34" height="54" rx="4" fill="#4B6781"/><rect x="420.0" y="312" width="34" height="88" rx="4" fill="#4B6781"/><rect x="461.6" y="350" width="34" height="50" rx="4" fill="#4B6781"/><rect x="503.2" y="320" width="34" height="80" rx="4" fill="#4B6781"/><rect x="544.8" y="334" width="34" height="66" rx="4" fill="#4B6781"/><rect x="586.4" y="315" width="34" height="85" rx="4" fill="#4B6781"/><rect x="628.0" y="336" width="34" height="64" rx="4" fill="#4B6781"/><rect x="669.6" y="338" width="34" height="62" rx="4" fill="#4B6781"/><rect x="711.2" y="305" width="34" height="95" rx="4" fill="#4B6781"/><rect x="752.8" y="320" width="34" height="80" rx="4" fill="#4B6781"/><rect x="794.4" y="100" width="34" height="300" rx="4" fill="#7FB4F0"/><rect x="836.0" y="316" width="34" height="84" rx="4" fill="#4B6781"/><rect x="877.6" y="315" width="34" height="85" rx="4" fill="#4B6781"/><rect x="919.2" y="320" width="34" height="80" rx="4" fill="#4B6781"/><rect x="960.8" y="325" width="34" height="75" rx="4" fill="#4B6781"/><rect x="1002.4" y="310" width="34" height="90" rx="4" fill="#4B6781"/><rect x="1044.0" y="341" width="34" height="59" rx="4" fill="#4B6781"/><rect x="1085.6" y="336" width="34" height="64" rx="4" fill="#4B6781"/><rect x="1127.2" y="310" width="34" height="90" rx="4" fill="#4B6781"/><rect x="1168.8" y="341" width="34" height="59" rx="4" fill="#4B6781"/><rect x="1210.4" y="317" width="34" height="83" rx="4" fill="#4B6781"/><rect x="1252.0" y="326" width="34" height="74" rx="4" fill="#4B6781"/><rect x="1293.6" y="303" width="34" height="97" rx="4" fill="#4B6781"/><rect x="1335.2" y="350" width="34" height="50" rx="4" fill="#4B6781"/><rect x="1376.8" y="308" width="34" height="92" rx="4" fill="#4B6781"/><rect x="1418.4" y="301" width="34" height="99" rx="4" fill="#4B6781"/><rect x="1460.0" y="346" width="34" height="54" rx="4" fill="#4B6781"/><rect x="1501.6" y="340" width="34" height="60" rx="4" fill="#4B6781"/><rect x="1543.2" y="302" width="34" height="98" rx="4" fill="#4B6781"/><rect x="1584.8" y="313" width="34" height="87" rx="4" fill="#4B6781"/><rect x="1626.4" y="348" width="34" height="52" rx="4" fill="#4B6781"/><line x1="0" y1="215" x2="1664" y2="215" stroke="#EF9F27" stroke-width="3" stroke-dasharray="14 10"/></svg>
+<p style="position:absolute;left:1240px;top:0;width:424px;font-size:28px;font-weight:600;color:#EF9F27;text-align:right">เกณฑ์ ON</p>
+<p style="position:absolute;left:640px;top:0;width:300px;font-size:28px;font-weight:600;color:#7FB4F0">ช่อง F4 · 5800 MHz</p>
+<p style="position:absolute;left:0;top:432px;width:800px;font-size:26px;color:#A9B7C6">40 ช่อง · สแกนครบรอบละ ~1.5 วินาที</p>
+<p style="position:absolute;left:864px;top:432px;width:800px;font-size:26px;color:#A9B7C6;text-align:right">เตือนเมื่อเกิน 2 รอบติด</p>
+</div>
+<aside>กราฟเป็นภาพประกอบแนวคิด ไม่ใช่ข้อมูลวัดจริง เกณฑ์ ON 250 / OFF 150 ต้องปรับจากค่า RSSI จริง</aside>
+</section>
+<section id="progress" class="light" lang="th">
+<p class="eyebrow">ความก้าวหน้า</p>
+<h2>จำลองผ่านแล้ว ฮาร์ดแวร์ยังไม่ทดสอบ</h2>
+<div class="tiles"><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><h3>เฟิร์มแวร์ 5.8 GHz</h3><p class="pill p-on">คอมไพล์ผ่าน</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg><h3>จำลอง Wokwi</h3><p class="pill p-on">ผ่าน</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><h3>ทดสอบ RX5808 จริง</h3><p class="pill p-off">ยังไม่ทำ</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><h3>ปรับเกณฑ์</h3><p class="pill p-off">รอฮาร์ดแวร์</p></div></div>
+<p class="callout" style="font-size:32px">ผลจำลองยืนยันตรรกะโปรแกรม ไม่ใช่ผลตรวจจับสัญญาณจริง</p>
+<aside>Unit test เขียนไว้แล้วแต่ยังไม่ได้รัน</aside>
+</section>
+<section id="metrics" class="light" lang="th">
+<p class="eyebrow">การทดสอบ</p>
+<h2>วัด 4 อย่างจากสัญญาณจริง</h2>
+<div class="tiles"><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><h3>ตรวจพบ</h3><p class="tag">อัตราตรวจพบ</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><h3>เตือนผิด</h3><p class="tag">ในที่ไม่มีเครื่องส่ง</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><h3>ระยะ</h3><p class="tag">ไกลสุดที่ตรวจได้</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><h3>เวลาตอบสนอง</h3><p class="tag">จากส่งถึงเตือน</p></div></div>
+<p class="callout" style="font-size:32px">เป้าหมายเชิงตัวเลข: [กำหนดร่วมกับอาจารย์ หลังได้ค่าจริง]</p>
+<aside>การทดสอบส่งสัญญาณต้องตรวจสอบ กสทช. ก่อน</aside>
+</section>
+<section id="plan" class="light" lang="th">
+<p class="eyebrow">แผนงาน</p>
+<h2>16 สัปดาห์ ใน 4 ช่วง</h2>
+<div style="display:grid;grid-template-columns:420px 1fr;row-gap:36px;margin-top:64px;align-items:center">
+<p></p><div style="display:grid;grid-template-columns:repeat(16,1fr)"><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:1">1</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:2">2</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:3">3</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:4">4</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:5">5</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:6">6</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:7">7</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:8">8</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:9">9</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:10">10</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:11">11</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:12">12</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:13">13</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:14">14</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:15">15</p><p style="font-size:24px;color:#5A6470;text-align:center;grid-column:16">16</p></div>
+<p style="font-size:32px;font-weight:600;grid-column:1">1. เตรียมของ</p><div style="grid-column:2 / 18;display:grid;grid-template-columns:repeat(16,1fr);align-items:center"><div style="grid-column:1 / 4;background:#1F5FA8;border-radius:12px;height:56px"></div></div><p style="font-size:32px;font-weight:600;grid-column:1">2. ทดสอบ 5.8 GHz</p><div style="grid-column:2 / 18;display:grid;grid-template-columns:repeat(16,1fr);align-items:center"><div style="grid-column:4 / 9;background:#1F5FA8;border-radius:12px;height:56px"></div></div><p style="font-size:32px;font-weight:600;grid-column:1">3. ขยายย่าน</p><div style="grid-column:2 / 18;display:grid;grid-template-columns:repeat(16,1fr);align-items:center"><div style="grid-column:9 / 14;background:#1F5FA8;border-radius:12px;height:56px"></div></div><p style="font-size:32px;font-weight:600;grid-column:1">4. สรุปผล</p><div style="grid-column:2 / 18;display:grid;grid-template-columns:repeat(16,1fr);align-items:center"><div style="grid-column:14 / 17;background:#1F5FA8;border-radius:12px;height:56px"></div></div>
+</div>
+<aside>ช่วงสัปดาห์เป็นร่าง รอปรับตามปฏิทินสถาบัน</aside>
+</section>
+<section id="budget" class="light" lang="th">
+<p class="eyebrow">งบประมาณเฟส 1 (บาท)</p>
+<h2>ราว 1,500–2,800 บาท</h2>
+<div style="display:grid;grid-template-columns:300px 1100px 1fr;row-gap:48px;column-gap:24px;margin-top:72px;align-items:center">
+<p style="font-size:30px;font-weight:600">อุปกรณ์หลัก</p><div style="position:relative;height:80px;width:1100px"><div style="position:absolute;left:0;top:38px;width:1100px;height:4px;background:#DAD8CF"></div><div style="position:absolute;left:412px;top:12px;width:358px;height:56px;border-radius:12px;background:#1F5FA8"></div></div><p style="font-size:44px;font-weight:600;line-height:1.2">1,500–2,800</p><p style="font-size:30px;font-weight:600">รวมเครื่องส่งทดสอบ</p><div style="position:relative;height:80px;width:1100px"><div style="position:absolute;left:0;top:38px;width:1100px;height:4px;background:#DAD8CF"></div><div style="position:absolute;left:605px;top:12px;width:495px;height:56px;border-radius:12px;background:#EF9F27"></div></div><p style="font-size:44px;font-weight:600;line-height:1.2">2,200–4,000</p>
+<p></p><div style="display:flex;justify-content:space-between;width:1100px;font-size:24px;color:#5A6470"><p>0</p><p>1,000</p><p>2,000</p><p>3,000</p><p>4,000</p></div><p></p>
+</div>
+<aside>ราคาเป็นประมาณการ ยังไม่ยืนยันราคา RX5808 ในไทย</aside>
+</section>
+<section id="ask" class="dark" lang="th">
+<p class="eyebrow">ความเสี่ยงและสิ่งที่ขอ</p>
+<h2>ขอคำแนะนำจากอาจารย์</h2>
+<div class="tiles"><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><h3>ความเสี่ยงเทคนิค</h3><p class="tag">RX5808 อาจต้องดัดแปลง · เกณฑ์อาจสูงไป</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h3>กฎหมาย</h3><p class="tag">ข้อกำหนด กสทช. ยังไม่ตรวจ</p></div><div class="tile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg><h3>ขออนุมัติ</h3><p class="tag">ตัวชี้วัด · งบเฟส 1</p></div></div>
+<aside>เปิดรับคำถาม</aside>
+</section>
+</div>
+<div id="hint">← → เปลี่ยนหน้า · F เต็มจอ</div>
+<script>
+const S=[...document.querySelectorAll('#stage section')],st=document.getElementById('stage');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);
+ st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));history.replaceState(null,'','#'+(i+1))}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key))show(i+1);
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key))show(i-1);
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('click',e=>show(e.clientX>innerWidth/2?i+1:i-1));
+fit();show(i);
+</script></body></html>
