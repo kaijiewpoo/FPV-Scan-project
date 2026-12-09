@@ -156,9 +156,7 @@ def en_abstract():
     md = (HERE.parent / "abstract-en.md").read_text(encoding="utf-8")
     body = md.split("**Abstract**")[1].split("**Keywords:**")[0]
     body = re.sub(r"\*\*\[\d [^\]]*\]\*\*\s*", "", body)
-    return [x.strip() for x in body.strip().split("
-
-") if x.strip()]
+    return [x.strip() for x in body.strip().split("\n\n") if x.strip()]
 EN_ABS = en_abstract()
 for x in EN_ABS: para(x)
 para("Keywords: FPV drone, passive detection, RSSI, ESP32, RX5808", indent=False)
