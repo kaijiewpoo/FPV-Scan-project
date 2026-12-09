@@ -146,7 +146,7 @@ def report(rows, skipped, evs, no_tx, trial_res, top, headers=()):
     if per:
         L.append(f"- เวลาต่อรอบสแกน (มัธยฐาน): {per/1000:.3f} วินาที")
     b = baseline(rows)
-    L.append(f"\n## ระดับ RSSI (ตารางที่ 4-2)\n\nระดับพื้น (มัธยฐานของ floor): {b['floor_median']} · ต่ำสุด {b['floor_min']} · สูงสุด {b['floor_max']}\n")
+    L.append(f"\n## ระดับ RSSI (ตารางที่ 4-3)\n\nระดับพื้น (มัธยฐานของ floor): {b['floor_median']} · ต่ำสุด {b['floor_min']} · สูงสุด {b['floor_max']}\n")
     noisy = sorted(b["channels"], key=lambda c: c["std"], reverse=True)[:top]
     L.append(f"ช่องที่แกว่งมากที่สุด {top} อันดับ (ส่วนเบี่ยงเบนมาตรฐานของ RSSI)\n")
     L.append(md_table(["ช่อง", "MHz", "เฉลี่ย", "SD", "ต่ำสุด", "สูงสุด"],
@@ -159,11 +159,11 @@ def report(rows, skipped, evs, no_tx, trial_res, top, headers=()):
     if no_tx:
         hours = dur / 3600
         rate = f"{len(evs)/hours:.2f}" if hours > 0 else "คำนวณไม่ได้"
-        L.append(f"\n## อัตราเตือนผิด (ตารางที่ 4-5) — โหมดไม่มีเครื่องส่ง\n\n"
+        L.append(f"\n## อัตราเตือนผิด (ตารางที่ 4-6) — โหมดไม่มีเครื่องส่ง\n\n"
                  f"แจ้งเตือน {len(evs)} ครั้ง ใน {hours:.3f} ชั่วโมง = **{rate} ครั้ง/ชั่วโมง**\n\n"
                  "ใช้ได้เมื่อไม่มีเครื่องส่งใกล้เครื่องตลอดการบันทึก (ควรบันทึกให้ยาวพอ ผลระยะสั้นไม่น่าเชื่อถือ)")
     if trial_res is not None:
-        L.append("\n## ผลตามรอบทดสอบ (ตารางที่ 4-4, 4-6)\n")
+        L.append("\n## ผลตามรอบทดสอบ (ตารางที่ 4-5, 4-7)\n")
         L.append(md_table(["ระยะ (ม.)", "ตรวจพบ", "ตอบสนอง (s)", "ช่อง MHz"],
                           [[r["distance"], "ใช่" if r["detected"] else "ไม่", "-" if r["response_s"] is None else f"{r['response_s']:.1f}",
                             r["mhz"] or "-"] for r in trial_res]))
