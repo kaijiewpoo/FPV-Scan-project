@@ -153,7 +153,7 @@ def chapter(md, first):
         if ln.startswith("## เอกสารอ้างอิง"): break
         para(ln, indent=not re.match(r"^(\d+\.\d|\[\d+\]|\d+\.\s)", ln)); i += 1
 
-for f, first in X:
+for f, first in (("chapter1.md", True), ("chapter2.md", False), ("chapter3.md", False), ("chapter4.md", False), ("chapter5.md", False)):
     md = (HERE / f).read_text(encoding="utf-8")
     # เอกสารอ้างอิงท้ายบทไปรวมท้ายเล่ม
     body = md.split("## เอกสารอ้างอิง")[0]
