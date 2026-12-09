@@ -8,7 +8,9 @@ F4 = A.NAMES.index("F4")  # 5800 MHz
 
 def synth(n_sweeps, tx=None, period=1520, floor=500, start_ms=1000):
     """tx = (sweep_on, sweep_off, rssi_on, alert_from_sweep) ; alert เริ่มหลังพบ 2 รอบ"""
-    lines = ["ets Jul 29 2019 boot", "OLED not found, running without display"]  # ข้อความอื่นปนมา
+    lines = ["ets Jul 29 2019 boot", "# OLED not found, running without display",
+             "# FPV-SCAN phase1-0.2 build Dec 10 2026 00:00:00",
+             "# ON_MARGIN=250 OFF_MARGIN=150 ON_SWEEPS=2 OFF_SWEEPS=3 SETTLE_MS=35 RSSI_SAMPLES=8"]  # ข้อความอื่นปนมา
     for k in range(n_sweeps):
         r = [floor + (i % 5) for i in range(40)]
         det = 0
@@ -28,7 +30,18 @@ class T(unittest.TestCase):
 
     def test_parse_skips_noise(self):
         rows, skipped = A.parse(synth(5))
-        self.assertEqual((len(rows), skipped), (5, 2))
+        self.assertEqual((len(rows), skipped), (5, 1))   # ข้อความบูต 1 บรรทัด; บรรทัด # ไม่นับว่าข้าม
+
+    def test_firmware_header_in_report(self):
+        headers = []
+        rows, _ = A.parse(synth(5), headers)
+        self.assertEqual(len(headers), 3)
+        rep = A.report(rows, 1, A.events(rows), True, None, 3, headers)
+        self.assertIn("FPV-SCAN phase1-0.2", rep)
+        self.assertIn("ON_MARGIN=250", rep)
+        self.assertNotIn("มากกว่า 1 ครั้ง", rep)
+        rep2 = A.report(rows, 1, [], True, None, 3, headers * 2)
+        self.assertIn("มากกว่า 1 ครั้ง", rep2)
 
     def test_period(self):
         rows, _ = A.parse(synth(10))

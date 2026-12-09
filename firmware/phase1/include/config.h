@@ -1,6 +1,9 @@
 #pragma once
 #include <stdint.h>
 
+// เวอร์ชันเฟิร์มแวร์ พิมพ์ใน Serial ตอนเปิดเครื่อง เพื่อบันทึกเงื่อนไขการทดสอบ (เปลี่ยนทุกครั้งที่แก้ค่าเกณฑ์)
+constexpr char FW_VERSION[] = "phase1-0.2";
+
 // ---- ขาต่อ ----
 constexpr int PIN_RX_DATA = 27;  // RX5808 CH1
 constexpr int PIN_RX_SS   = 25;  // RX5808 CH2
