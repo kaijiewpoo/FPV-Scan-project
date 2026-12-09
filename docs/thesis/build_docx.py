@@ -1,5 +1,5 @@
-"""สร้างไฟล์ Word รวมบท 1-3 พร้อมปกและสารบัญ ตามรูปแบบ วท.อ. มจพ. (docs/kmutnb-format-guide.md)
-ใช้: python docs/thesis/build_docx.py   -> docs/thesis/thesis-ch1-3.docx
+"""สร้างไฟล์ Word รวมบท 1-5 พร้อมปกและสารบัญ ตามรูปแบบ วท.อ. มจพ. (docs/kmutnb-format-guide.md)
+ใช้: python docs/thesis/build_docx.py   -> docs/thesis/thesis-ch1-5.docx
 หมายเหตุ: เปิดไฟล์ใน Word แล้วกด F9 / คลิกขวาที่สารบัญ > Update Field เพื่อให้เลขหน้าถูกต้อง"""
 import re, pathlib
 from docx import Document
@@ -99,7 +99,7 @@ center("สาขาวิชา [สาขาวิชา]  ภาควิช�
 center("วิทยาลัยเทคโนโลยีอุตสาหกรรม", 16)
 center("มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ", 16)
 center("พ.ศ. [____]", 16)
-center("(ร่างบทที่ 1–3 ยังไม่ผ่านการตรวจจากอาจารย์ที่ปรึกษา)", 14, before=40)
+center("(ร่างบทที่ 1–5 ยังไม่ผ่านการตรวจจากอาจารย์ที่ปรึกษา)", 14, before=40)
 
 # ---------- สารบัญ ----------
 s = doc.add_section(WD_SECTION.NEW_PAGE); margins(s); unlink(s); pgnum(s, "thaiLetters", 2)
@@ -153,7 +153,7 @@ def chapter(md, first):
         if ln.startswith("## เอกสารอ้างอิง"): break
         para(ln, indent=not re.match(r"^(\d+\.\d|\[\d+\]|\d+\.\s)", ln)); i += 1
 
-for f, first in (("chapter1.md", True), ("chapter2.md", False), ("chapter3.md", False)):
+for f, first in X:
     md = (HERE / f).read_text(encoding="utf-8")
     # เอกสารอ้างอิงท้ายบทไปรวมท้ายเล่ม
     body = md.split("## เอกสารอ้างอิง")[0]
@@ -164,7 +164,7 @@ sec = doc.add_section(WD_SECTION.NEW_PAGE); margins(sec); unlink(sec); sec.diffe
 clear(sec.header); hp = sec.header.paragraphs[0]; hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT; fld(hp, "PAGE")
 clear(sec.footer); clear(sec.first_page_header); clear(sec.first_page_footer)
 doc.add_paragraph("เอกสารอ้างอิง", style="Heading 1")
-para("[รวมรายการอ้างอิงของบทที่ 1–3 เรียงตามลำดับที่อ้างครั้งแรก ตามระบบตัวเลข [1], [2], … และเลือกรูปแบบรายการตามที่อาจารย์กำหนด "
+para("[รวมรายการอ้างอิงของบทที่ 1–5 เรียงตามลำดับที่อ้างครั้งแรก ตามระบบตัวเลข [1], [2], … และเลือกรูปแบบรายการตามที่อาจารย์กำหนด "
      "บทที่ 1 และ 2 ใช้เลขอ้างอิงคนละชุด ต้องรวมและเรียงเลขใหม่ก่อนส่ง]", indent=False)
 for f in ("chapter1.md", "chapter2.md"):
     md = (HERE / f).read_text(encoding="utf-8")
@@ -175,4 +175,4 @@ for f in ("chapter1.md", "chapter2.md"):
             p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(1.5); p.paragraph_format.first_line_indent = Cm(-1.5)
             inline(p, ln)
 
-out = HERE / "thesis-ch1-3.docx"; doc.save(out); print("saved", out)
+out = HERE / "thesis-ch1-5.docx"; doc.save(out); print("saved", out)
