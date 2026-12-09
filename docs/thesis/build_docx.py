@@ -152,11 +152,14 @@ for x in paras:
 pbreak()
 center("Abstract", 20, True, after=12)
 para("[ร่างภาษาอังกฤษโดย AI แปลจากบทคัดย่อภาษาไทย ต้องตรวจโดยผู้จัดทำและอาจารย์ก่อนใช้]", indent=False).runs[0].italic = True
-EN_ABS = [
- "Analog FPV drones cost only about USD 400–500, yet they cause heavy losses. A Ukrainian field medic reported that 60–70% of the wounds treated came from FPV drones, and the United Nations recorded 3,030 civilian casualties from short-range drones between February 2022 and April 2025. Armored vehicles worth USD 2–5 million have been reported destroyed by drones costing a few hundred dollars. A verifiable figure for Ukrainian military casualties from drones was not found [add figure when a verifiable source is available]. Small drones fly fast and low and are hard to detect by eye or radar, leaving almost no time to take cover, while dedicated detectors start at roughly USD 1,000.",
- "This project develops a low-cost, receive-only handheld device for the 5.8 GHz band, at an estimated phase 1 cost of THB 1,500–2,800, to warn of nearby analog drones transmitting video. An ESP32 controls an RX5808 module over SPI, scans 40 channels in about 1.5 seconds per sweep, reads the RSSI, takes the median of all channels as the noise floor, and alerts through an OLED display, a buzzer and an LED when a channel exceeds the threshold for two consecutive sweeps.",
- "A Wokwi simulation confirmed that the alert logic, filtering, muting and alert release work as designed. The device has not yet been tested with real hardware and radio signals, so its accuracy and detection range are unknown, and it cannot yet be concluded that it reduces casualties. It does not support digital or fiber-optic drones, and the 1.2 and 3.3 GHz bands are left for future work.",
-]
+def en_abstract():
+    md = (HERE.parent / "abstract-en.md").read_text(encoding="utf-8")
+    body = md.split("**Abstract**")[1].split("**Keywords:**")[0]
+    body = re.sub(r"\*\*\[\d [^\]]*\]\*\*\s*", "", body)
+    return [x.strip() for x in body.strip().split("
+
+") if x.strip()]
+EN_ABS = en_abstract()
 for x in EN_ABS: para(x)
 para("Keywords: FPV drone, passive detection, RSSI, ESP32, RX5808", indent=False)
 pbreak()
