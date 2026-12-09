@@ -118,7 +118,23 @@ void setup() {
     Wire.begin(PIN_SDA, PIN_SCL);
     oledOk = oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);
     if (oledOk) oled.setTextColor(SSD1306_WHITE);
-    else Serial.println("OLED not found, running without display");
+    else Serial.println("# OLED not found, running without display");
+
+    // ทดสอบตอนเปิดเครื่อง: ไฟ LED และบัซเซอร์ติด 300 ms เพื่อตรวจการต่อสายโดยไม่ต้องมีสัญญาณ
+    digitalWrite(PIN_LED, HIGH);
+#ifndef SIMULATE
+    digitalWrite(PIN_BUZZER, HIGH);
+#endif
+    delay(300);
+    digitalWrite(PIN_LED, LOW);
+#ifndef SIMULATE
+    digitalWrite(PIN_BUZZER, LOW);
+#endif
+
+    // บรรทัดขึ้นต้นด้วย # เป็นหัวบันทึก ไม่ใช่ข้อมูล (tools/analyze_csv.py ข้ามให้)
+    Serial.printf("# FPV-SCAN %s build %s %s\n", FW_VERSION, __DATE__, __TIME__);
+    Serial.printf("# ON_MARGIN=%d OFF_MARGIN=%d ON_SWEEPS=%d OFF_SWEEPS=%d SETTLE_MS=%d RSSI_SAMPLES=%d\n",
+                  ON_MARGIN, OFF_MARGIN, ON_SWEEPS, OFF_SWEEPS, SETTLE_MS, RSSI_SAMPLES);
 }
 
 void loop() {

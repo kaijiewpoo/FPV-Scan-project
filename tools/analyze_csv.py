@@ -32,12 +32,18 @@ FREQ_MHZ = [
 ]
 
 
-def parse(lines):
-    """คืนรายการแถวที่เป็น CSV ถูกต้อง (43 ช่องเป็นจำนวนเต็ม) ข้ามบรรทัดอื่น เช่น ข้อความบูต"""
+def parse(lines, headers=None):
+    """คืนรายการแถวที่เป็น CSV ถูกต้อง (43 ช่องเป็นจำนวนเต็ม) ข้ามบรรทัดอื่น เช่น ข้อความบูต
+    บรรทัดขึ้นต้นด้วย # คือหัวบันทึกจากเฟิร์มแวร์ (เวอร์ชันและค่าเกณฑ์) ไม่นับเป็นบรรทัดที่ข้าม
+    ถ้าส่ง headers เป็น list จะเก็บบรรทัดเหล่านั้นไว้ให้"""
     rows, skipped = [], 0
     for line in lines:
         line = line.strip()
         if not line:
+            continue
+        if line.startswith("#"):
+            if headers is not None:
+                headers.append(line.lstrip("# ").strip())
             continue
         parts = line.split(",")
         if len(parts) != 3 + CHANNELS:
@@ -124,11 +130,18 @@ def md_table(head, rows):
     return "\n".join(out)
 
 
-def report(rows, skipped, evs, no_tx, trial_res, top):
+def report(rows, skipped, evs, no_tx, trial_res, top, headers=()):
     L = []
     dur = (rows[-1]["ms"] - rows[0]["ms"]) / 1000 if len(rows) > 1 else 0
     per = sweep_period_ms(rows)
     L.append(f"# รายงานวิเคราะห์ CSV\n\n- จำนวนรอบสแกน: {len(rows)} (ข้ามบรรทัดที่อ่านไม่ได้ {skipped})")
+    fw = [h for h in headers if h.startswith(("FPV-SCAN", "ON_MARGIN"))]
+    if fw:
+        L.append("- เงื่อนไขจากเฟิร์มแวร์: " + " · ".join(dict.fromkeys(fw)))
+        if sum(h.startswith("FPV-SCAN") for h in fw) > 1:
+            L.append("- **คำเตือน: พบหัวบันทึกมากกว่า 1 ครั้ง เครื่องอาจรีเซ็ตหรือเปลี่ยนเฟิร์มแวร์ระหว่างบันทึก ค่า millis จะเริ่มนับใหม่**")
+    else:
+        L.append("- ไม่พบหัวบันทึกเวอร์ชันเฟิร์มแวร์ (เฟิร์มแวร์ก่อน phase1-0.2 หรือเริ่มบันทึกหลังเปิดเครื่อง) ให้จดเวอร์ชันและค่าเกณฑ์เอง")
     L.append(f"- ระยะเวลาบันทึก: {dur:.1f} วินาที ({dur/3600:.3f} ชั่วโมง)")
     if per:
         L.append(f"- เวลาต่อรอบสแกน (มัธยฐาน): {per/1000:.3f} วินาที")
@@ -180,12 +193,13 @@ def main(argv=None):
     ap.add_argument("--top", type=int, default=5)
     a = ap.parse_args(argv)
     with open(a.csv_file, encoding="utf-8", errors="replace") as f:
-        rows, skipped = parse(f)
+        headers = []
+        rows, skipped = parse(f, headers)
     if len(rows) < 2:
         sys.exit("อ่านแถวข้อมูลได้น้อยกว่า 2 แถว ตรวจรูปแบบไฟล์ (ต้องมี 43 ช่องต่อแถว)")
     evs = events(rows)
     tr = evaluate_trials(evs, read_trials(a.trials), a.expect_mhz, a.tol) if a.trials else None
-    print(report(rows, skipped, evs, a.no_tx, tr, a.top))
+    print(report(rows, skipped, evs, a.no_tx, tr, a.top, headers))
 
 
 if __name__ == "__main__":
