@@ -57,7 +57,7 @@ ESP32 อ่านแรงดัน RSSI จากโมดูลผ่าน�
 
 **โดรน FPV อนาล็อก** วิทยานิพนธ์ของมหาวิทยาลัยทาร์ทู [8] ศึกษาการหาทิศทางโดรน FPV ต้นทุนต่ำด้วยวิทยุซอฟต์แวร์ และอธิบายว่าลิงก์วิดีโออนาล็อกเป็นเป้าหมายตรวจจับที่พบบ่อย งานนี้ต่างตรงที่ใช้โมดูลรับสำเร็จรูปแทนวิทยุซอฟต์แวร์ และเน้นการแจ้งเตือนว่ามีสัญญาณ ไม่ใช่การหาทิศทาง
 
-**ข้อจำกัดของวิธีตรวจด้วยคลื่นวิทยุ** บทความทบทวนวิธีตรวจจับ [15] ระบุว่าวิธีนี้ใช้ไม่ได้เมื่อโดรนไม่ส่งสัญญาณวิทยุ และอาจทำงานไม่ดีในเมืองที่มีสัญญาณรบกวนหนาแน่น สอดคล้องกับขอบเขตที่งานนี้ไม่รองรับโดรนไฟเบอร์ออปติก และงานทบทวน C-UAS [13] ชี้ว่าการทำอัลกอริทึมหาตำแหน่งที่แม่นยำบนฮาร์ดแวร์ทั่วไปยังเป็นปัญหาเปิด
+**ข้อจำกัดของวิธีตรวจด้วยคลื่นวิทยุ** บทความทบทวนวิธีตรวจจับของ Famili และคณะ [15] ระบุว่าวิธีนี้ใช้ไม่ได้เมื่อโดรนไม่ส่งสัญญาณวิทยุ และอาจทำงานไม่ดีในเมืองที่มีสัญญาณรบกวนหนาแน่น สอดคล้องกับขอบเขตที่งานนี้ไม่รองรับโดรนไฟเบอร์ออปติก และงานทบทวน C-UAS [13] ชี้ว่าการทำอัลกอริทึมหาตำแหน่งที่แม่นยำบนฮาร์ดแวร์ทั่วไปยังเป็นปัญหาเปิด
 
 **ผลิตภัณฑ์เชิงพาณิชย์** เครื่องตรวจจับแบบมือถือสำหรับสัญญาณวิดีโอ FPV อนาล็อกมีจำหน่ายในราวหลักพันดอลลาร์สหรัฐ [7] งานนี้ต่างตรงที่เป็นต้นแบบเพื่อการศึกษาต้นทุนต่ำ และยังไม่ได้เทียบสมรรถนะกับผลิตภัณฑ์เหล่านั้น
 
@@ -69,14 +69,14 @@ ESP32 อ่านแรงดัน RSSI จากโมดูลผ่าน�
 
 ## เอกสารอ้างอิง
 
-[8] [ชื่อผู้เขียน], วิทยานิพนธ์เรื่อง low-cost direction finding of FPV drones using SDR, University of Tartu, 2024, dspace.ut.ee. [ตรวจชื่อผู้เขียนและชื่อเรื่องจากไฟล์ต้นฉบับ]
+[8] R. R. Matsar, "Feasibility of low-cost drone direction finding via software-defined radio," B.Sc. thesis, University of Tartu, Tartu, Estonia, 2024. [Online]. Available: dspace.ut.ee [ชื่อได้จากผลค้นหา ยังเปิดหน้าต้นฉบับไม่ได้ ตรวจอีกครั้ง]
 [9] O. Liang, "5.8GHz FPV Channels & Frequency Chart (Analogue & Digital)," oscarliang.com.
 [10] PortaPack Mayhem Firmware, "FPV Detect," GitHub Wiki, github.com/portapack-mayhem/mayhem-firmware.
 [11] GetFPV, "FPV Frequency Reference Chart," getfpv.com.
 [12] Richwave Technology, "RTC6715 datasheet Rev. V0.2," Sep. 2007 (สำเนา, ตรวจกับต้นฉบับที่ richwave.com.tw).
-[13] "Counter-Unmanned Aircraft System(s) (C-UAS): State of the Art, Challenges and Future Trends," arXiv:2008.12461.
-[14] P. Nguyen et al., "Cost-effective and passive RF-based drone presence detection and characterization," University of Colorado. [ตรวจชื่อเรื่อง ปี และแหล่งตีพิมพ์จากไฟล์ต้นฉบับ]
-[15] "Drone detection methods review," PMC11013887, pmc.ncbi.nlm.nih.gov. [ตรวจชื่อเรื่องและผู้เขียน]
+[13] J. Wang, Y. Liu, and H. Song, "Counter-unmanned aircraft system(s) (C-UAS): State of the art, challenges, and future trends," IEEE Aerospace and Electronic Systems Magazine, vol. 36, no. 3, 2021, doi: 10.1109/MAES.2020.3015537 (arXiv:2008.12461).
+[14] P. Nguyen, H. Truong, M. Ravindranathan, A. Nguyen, R. Han, and T. Vu, "Cost-effective and passive RF-based drone presence detection and characterization," GetMobile: Mobile Computing and Communications, vol. 21, no. 4, pp. 30–34, 2017, doi: 10.1145/3191789.3191800.
+[15] A. Famili, A. Stavrou, H. Wang, J.-M. Park, and R. Gerdes, "Securing your airspace: Detection of drones trespassing protected areas," Sensors, vol. 24, no. 7, Art. no. 2028, 2024, doi: 10.3390/s24072028.
 [16] กสทช., หลักเกณฑ์คลื่นความถี่ทั่วไป ย่าน 5725–5850 MHz [ระบุฉบับและวันที่เมื่อตรวจแล้ว], nbtc.go.th.
 
 [หมายเหตุ: เลขอ้างอิงต่อเนื่องจากบทที่ 1 ([1]–[7]) รายการ [7] (Blue Bird) อยู่ในรายการท้ายบทที่ 1]
