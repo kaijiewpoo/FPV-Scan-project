@@ -139,7 +139,7 @@ flowchart TB
 </table>
 
 - 🌐 **[เปิดหน้าเว็บ Showcase (GitHub Pages)](https://kaijiewpoo.github.io/FPV-Scan-project/)** — หน้าสรุปโปรเจกต์พร้อมตัวจำลองสเปกตรัม 5.8 GHz แบบโต้ตอบได้และตารางความถี่ 40 ช่อง
-- 🧊 **[เปิดดูโมเดล 3D ออนไลน์ (Interactive Three.js)](https://htmlpreview.github.io/?https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/model/fpv_detector_landscape_exploded_3d.html)** *(หมุนดูแบบแยกชิ้นส่วนได้ ต้องเชื่อมต่ออินเทอร์เน็ต)* หรือ [ดาวน์โหลดไฟล์ HTML](model/fpv_detector_landscape_exploded_3d.html) ไปเปิดบนเครื่อง *(เป็นโมเดลแนวคิด ไม่ใช่ไฟล์สำหรับพิมพ์ 3 มิติ)*
+- 🧊 **[เปิดดูโมเดล 3D ออนไลน์ (Interactive Three.js)](https://kaijiewpoo.github.io/FPV-Scan-project/model/fpv_detector_landscape_exploded_3d.html)** *(หมุนดูแบบแยกชิ้นส่วนได้ผ่าน GitHub Pages)* หรือ [ดาวน์โหลดไฟล์ HTML](model/fpv_detector_landscape_exploded_3d.html) ไปเปิดบนเครื่อง *(เป็นโมเดลแนวคิด ไม่ใช่ไฟล์สำหรับพิมพ์ 3 มิติ)*
 - ⚡ ดูรายละเอียดวงจรจำลองและการต่อสายทั้งหมดได้ที่ [firmware/README.md](firmware/README.md)
 
 ---

@@ -108,11 +108,11 @@
 </div>
 <div style="margin-top:10px;font-size:12px;color:var(--text-secondary)">ลากเพื่อหมุน เลื่อนล้อเพื่อซูม คลิกรายการด้านล่างเพื่อดูกรอบตำแหน่งของชิ้นส่วน (เหลือง)</div>
 <div id="plist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
+function init3D(){
 var cv=document.getElementById('c3d');
-var W=cv.clientWidth,H=cv.clientHeight;
+var W=cv.clientWidth||cv.parentElement.clientWidth||800,H=cv.clientHeight||500;
 var rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.setSize(W,H,false);
 var sc=new THREE.Scene();
@@ -320,7 +320,26 @@ function loop(){
  cam.position.set(0,ty+3,dist);cam.lookAt(0,ty,0);
  rd.render(sc,cam);requestAnimationFrame(loop);
 }
-window.addEventListener('resize',function(){W=cv.clientWidth;H=cv.clientHeight;rd.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();});
+window.addEventListener('resize',function(){W=cv.clientWidth||800;H=cv.clientHeight||500;rd.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();});
 loop();
+}
+function loadThree(urls,idx){
+ if(window.THREE){init3D();return;}
+ if(idx>=urls.length){
+  var pl=document.getElementById('plist');
+  if(pl)pl.innerHTML='<div style="color:#dc2626;font-size:13px">ไม่สามารถโหลดไลบรารี Three.js ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</div>';
+  return;
+ }
+ var s=document.createElement('script');
+ s.src=urls[idx];
+ s.onload=function(){if(window.THREE)init3D();else loadThree(urls,idx+1);};
+ s.onerror=function(){loadThree(urls,idx+1);};
+ document.head.appendChild(s);
+}
+loadThree([
+ 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+ 'https://unpkg.com/three@0.128.0/build/three.min.js'
+],0);
 })();
 </script></div></body></html>
