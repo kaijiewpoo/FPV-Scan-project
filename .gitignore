@@ -1,7 +1,13 @@
 .pio/
 build/
+__pycache__/
+*.py[cod]
 *.bin
 *.elf
+*.log
+*.tmp
+~$*.docx
+docs/thesis/*.docx
 .env
 secrets.h
 .DS_Store

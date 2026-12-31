@@ -1,4 +1,4 @@
-# แปลง .docx เป็น PDF ผ่าน Microsoft Word (อัปเดตสารบัญและฟิลด์ทั้งหมดก่อน)
+﻿# แปลง .docx เป็น PDF ผ่าน Microsoft Word (อัปเดตสารบัญและฟิลด์ทั้งหมดก่อน)
 # ใช้: powershell -File tools/docx_to_pdf.ps1 <input.docx> <output.pdf>
 param([Parameter(Mandatory)][string]$In, [Parameter(Mandatory)][string]$Out)
 $In = (Resolve-Path $In).Path
@@ -17,6 +17,10 @@ try {
             foreach ($f in $s.Footers) { $f.Range.Fields.Update() | Out-Null }
         }
     }
+    # ล้างข้อมูลส่วนตัว (Author / Last Author) ก่อนบันทึกและส่งออก PDF
+    try { $doc.RemoveDocumentInformation(8) } catch {}   # 8 = wdRDIDocumentProperties
+    try { $doc.BuiltInDocumentProperties("Author").Value = "" } catch {}
+    try { $doc.BuiltInDocumentProperties("Last Author").Value = "" } catch {}
     $doc.Save()
     $doc.ExportAsFixedFormat($Out, 17)   # 17 = wdExportFormatPDF
     "pages: " + $doc.ComputeStatistics(2)
