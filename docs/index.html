@@ -354,7 +354,8 @@
       </a>
       <div class="nav-links">
         <a href="#objective">จุดประสงค์</a>
-        <a href="#simulator">จำลองสเปกตรัม</a>
+        <a href="#related">เทียบงานอื่น</a>
+        <a href="#simulator">จำลอง Two-Stage</a>
         <a href="#architecture">สถาปัตยกรรม</a>
         <a href="#models">โมเดล 3D</a>
         <a href="#methodology">ขั้นตอน</a>
@@ -437,17 +438,18 @@
         <div class="eyebrow">01 · Objective &amp; Background</div>
         <h2>จุดประสงค์และที่มาของโครงงาน</h2>
         <p>
-          พัฒนาเครื่องรับสัญญาณแบบพกพาชนิดรับอย่างเดียว (Passive) ต้นทุนประมาณ 1,500–2,800 บาท เพื่อ<strong>ดักรับและแสดงผลภาพวิดีโอสดจากมุมมองของโดรน FPV ระบบอนาล็อก</strong>ในบริเวณใกล้เคียงได้ทันที ควบคู่กับระบบแจ้งเตือนด้วยจอ OLED เสียง และไฟสัญญาณ
+          พัฒนาเครื่องรับสัญญาณแบบพกพาชนิดรับอย่างเดียว (Passive) ต้นทุนประมาณ 1,500–2,800 บาท เพื่อ<strong>ดักรับและแสดงผลภาพวิดีโอสดแบบสีเต็มความละเอียดจากมุมมองของโดรน FPV ระบบอนาล็อก</strong>ได้ทันที ผสานระบบยืนยันสัญญาณซิงก์วิดีโอ (<strong>Video Sync Detection</strong>) ลด False Alarm จาก Wi-Fi 5.8 GHz พร้อมบันทึก Log ลง <strong>Micro SD Card</strong> และแจ้งเตือนด้วยจอ OLED เสียง และไฟสัญญาณ
         </p>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>🎯 เป้าหมายหลัก (Live Video Interception)</h3>
+          <h3>🎯 เป้าหมายหลัก (Live Video Interception &amp; v6)</h3>
           <ul>
-            <li><strong>เฟส 1 (5.8 GHz):</strong> ใช้ ESP32 ควบคุมโมดูลรับ RX5808 ผ่าน SPI ไล่สแกน 40 ช่องมาตรฐานรอบละ ~1.5 วินาที พร้อมตรรกะ Auto-Lock / Lock Channel เพื่อดึงภาพวิดีโอสดต่อเนื่อง</li>
-            <li><strong>เฟสขยายผล (3 ย่าน):</strong> เพิ่มภาครับย่าน 1.2 GHz และ 3.3 GHz ต่อผ่านวงจรสลับสัญญาณวิดีโอ (Analog Video Switch/Multiplexer) ออกจอสีขนาด 7 นิ้ว</li>
-            <li><strong>ข้อได้เปรียบแบบ Passive:</strong> ไม่ปล่อยคลื่นวิทยุหรือคลื่นรบกวน (Non-jamming) ต้นทุนต่ำ พกพาสะดวก และไม่เปิดเผยตำแหน่งผู้ใช้งาน</li>
+            <li><strong>ภาพสีเต็มความละเอียด (เฟส 1 · 5.8 GHz):</strong> ใช้ ESP32 ควบคุมโมดูลรับฮาร์ดแวร์ RX5808 ผ่าน SPI สแกน 40 ช่องมาตรฐานรอบละ ~1.5 วินาที พร้อมโหมด <strong>Auto-Lock / Lock Channel</strong> ส่งภาพวิดีโอสดต่อเนื่องออกจอสี 7 นิ้ว</li>
+            <li><strong>Two-Stage Detection (ลด False Alarm):</strong> ตรวจจับพลังงาน RSSI เทียบมัธยฐานติดกัน 2 รอบ ร่วมกับ <strong>Video Sync Detection</strong> (PAL/NTSC Sync เช่น LM1881) เพื่อแยกวิดีโอ FPV ออกจาก Wi-Fi 5.8 GHz</li>
+            <li><strong>บันทึกข้อมูลและดีบัก:</strong> รองรับโมดูล <strong>Micro SD Card</strong> บันทึกเวลา ความถี่ และค่า RSSI ควบคู่กับ <strong>Serial CLI</strong> สำหรับปรับจูนพารามิเตอร์</li>
+            <li><strong>ขยายผล 3 ย่านความถี่:</strong> วางโครงสร้างรองรับภาครับย่าน 1.2 / 3.3 / 5.8 GHz ต่อผ่านตัวสลับวิดีโอ (Analog Video Switch/MUX) และเปลี่ยนเสา High-gain ผ่านขั้ว SMA ได้อิสระ</li>
           </ul>
           <div class="kw-list">
             <span class="kw">โดรน FPV</span>
@@ -456,6 +458,7 @@
             <span class="kw">ESP32</span>
             <span class="kw">RX5808</span>
             <span class="kw">Live Video Interception</span>
+            <span class="kw">Video Sync Detection</span>
           </div>
         </div>
 
@@ -473,14 +476,71 @@
     </div>
   </section>
 
+  <!-- Related Work Comparison -->
+  <section id="related" style="padding-top:0;">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">01.5 · Related Work Comparison</div>
+        <h2>เปรียบเทียบกับงานต้นแบบอ้างอิง (<span class="mono">skickar/FPV_Intercept</span>)</h2>
+        <p>
+          ต่อยอดแนวคิดจากงานโอเพนซอร์ส <a href="https://github.com/skickar/FPV_Intercept" target="_blank" rel="noopener">skickar/FPV_Intercept</a> โดยเปลี่ยนจากการถอดรหัสภาพด้วยซอฟต์แวร์บน ESP32-C5 มาเป็นภาครับฮาร์ดแวร์เฉพาะทาง (RX5808 + ขยาย 3 ย่าน) เพื่อให้ได้ภาพสีเต็มเฟรม ต่อเนื่อง เปลี่ยนเสา High-gain ได้ และคัดกรองสัญญาณรบกวน Wi-Fi ด้วย Video Sync
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ประเด็นเปรียบเทียบ</th>
+              <th>skickar/FPV_Intercept (ESP32-C5 Software-decoded)</th>
+              <th style="color:#7fb4f0;">FPV-SCAN (โครงงานนี้ · Hardware RX)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--text);">สถาปัตยกรรมภาครับ</strong></td>
+              <td>ESP32-C5 ถอดรหัสสัญญาณวิดีโอผ่านซอฟต์แวร์</td>
+              <td style="color:var(--text);"><strong>ESP32 + RX5808 Hardware RX</strong> ควบคุมความถี่ผ่าน SPI</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--text);">คุณภาพภาพวิดีโอ</strong></td>
+              <td>ขาว-ดำ ความละเอียดต่ำ (<span class="mono">128×288</span> / <span class="mono">128×240</span>)</td>
+              <td style="color:#86efac;"><strong>ภาพสีเต็มความละเอียด (Full-color PAL/NTSC)</strong> ออกจอ 7 นิ้ว</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--text);">ความต่อเนื่องของภาพ</strong></td>
+              <td>ภาพไม่ต่อเนื่อง (เฟรมเรตต่ำ/เป็นช่วง ๆ)</td>
+              <td style="color:#86efac;"><strong>ภาพวิดีโอสดต่อเนื่องเรียลไทม์</strong> ผ่าน Auto-Lock + Video Switch</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--text);">ระบบเสาอากาศ</strong></td>
+              <td>เสาอากาศมีข้อจำกัดในการเปลี่ยนกำลังขยาย</td>
+              <td style="color:var(--text);"><strong>ขั้ว SMA มาตรฐาน</strong> เปลี่ยนเสา High-gain / เสา DIY ได้อิสระ</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--text);">ย่านความถี่ที่รองรับ</strong></td>
+              <td>ย่าน 5.8 GHz อย่างเดียว</td>
+              <td style="color:var(--text);">เฟส 1 ย่าน 5.8 GHz และ<strong>รองรับขยายสู่ 1.2 / 3.3 / 5.8 GHz</strong></td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--text);">กรอง False Alarm &amp; Log</strong></td>
+              <td>ประมวลผลจากสัญญาณดิบโดยตรง</td>
+              <td style="color:#86efac;"><strong>Two-Stage (RSSI + Video Sync)</strong> + <strong>Micro SD Log</strong> + <strong>Serial CLI</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- Interactive RF Spectrum Simulator -->
   <section id="simulator" style="background:rgba(15,26,40,0.45);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
     <div class="wrap">
       <div class="sec-head">
-        <div class="eyebrow">02 · Live Algorithm Demo</div>
-        <h2>ตัวจำลองอัลกอริทึมตรวจจับ 5.8 GHz (จำลองจาก <span class="mono">detector.h</span>)</h2>
+        <div class="eyebrow">02 · Live Two-Stage Algorithm Demo</div>
+        <h2>ตัวจำลองการตรวจจับ 2 ขั้นตอน (RSSI + Video Sync Detection)</h2>
         <p>
-          ลองกดปุ่มจำลองสัญญาณโดรน FPV ด้านล่างเพื่อดูการทำงานจริงของตรรกะ <strong>Median Noise Floor + Hysteresis (ON=250 / OFF=150) + ยืนยัน 2 รอบติดกัน</strong> ก่อนล็อกช่องและแจ้งเตือน
+          ลองสลับทดสอบระหว่าง <strong>สัญญาณโดรน FPV (มี PAL/NTSC Sync)</strong> กับ <strong>สัญญาณ Wi-Fi 5.8 GHz (ไม่มี Video Sync)</strong> เพื่อดูว่าระบบ Two-Stage Detection (มัธยฐาน + ON=250/OFF=150 2 รอบ + ยืนยัน Video Sync) ช่วยล็อกภาพ FPV และคัดกรอง Wi-Fi False Alarm ได้อย่างไร
         </p>
       </div>
 
@@ -489,13 +549,14 @@
           <div class="oled-screen">
             <div id="oledL1" class="oled-line1">5.8G scanning</div>
             <div class="oled-line2">
-              <span id="oledFloor">floor 500</span>
+              <span id="oledFloor">floor 500 · SYNC: --</span>
               <span id="oledMute"></span>
             </div>
           </div>
 
           <div class="sim-controls">
-            <button id="toggleTxBtn" class="btn btn-primary btn-sm" type="button">📡 เปิดสัญญาณ VTX จำลอง</button>
+            <button id="toggleTxBtn" class="btn btn-primary btn-sm" type="button">📡 จำลองโดรน FPV (มี Sync)</button>
+            <button id="toggleWifiBtn" class="btn btn-ghost btn-sm" type="button">📶 จำลอง Wi-Fi 5.8G (ไร้ Sync)</button>
             <select id="txChSelect" class="sim-select mono" aria-label="เลือกช่อง VTX">
               <option value="27" selected>F4 · 5800 MHz (กสทช.)</option>
               <option value="0">A1 · 5865 MHz</option>
@@ -506,7 +567,7 @@
             </select>
             <label style="font-size:0.84rem;color:var(--text-dim);display:flex;align-items:center;gap:6px;">
               ความแรง
-              <input id="txPower" class="sim-range" type="range" min="100" max="3200" value="1600" style="width:110px;">
+              <input id="txPower" class="sim-range" type="range" min="100" max="3200" value="1600" style="width:100px;">
             </label>
             <button id="muteBtn" class="btn btn-ghost btn-sm" type="button">🔇 MUTE</button>
           </div>
@@ -518,10 +579,11 @@
 
         <div class="sim-legend">
           <div>
-            <span><i class="dot-l" style="background:#378add;"></i>RSSI 40 ช่อง (A/B/E/F/R)</span> &nbsp;
-            <span><i class="dot-l" style="background:#ef4444;"></i>ช่องที่ล็อก/แจ้งเตือน (≥ 2 รอบ)</span> &nbsp;
-            <span><i class="dot-l" style="background:#22c55e;"></i>Noise Floor (มัธยฐาน)</span> &nbsp;
-            <span><i class="dot-l" style="background:#ef9f27;"></i>ON Threshold (floor + 250)</span>
+            <span><i class="dot-l" style="background:#378add;"></i>RSSI 40 ช่อง</span> &nbsp;
+            <span><i class="dot-l" style="background:#ef4444;"></i>FPV ล็อกแล้ว (RSSI + Video Sync)</span> &nbsp;
+            <span><i class="dot-l" style="background:#a855f7;"></i>Wi-Fi คัดทิ้ง (ไม่มี Sync)</span> &nbsp;
+            <span><i class="dot-l" style="background:#22c55e;"></i>Noise Floor</span> &nbsp;
+            <span><i class="dot-l" style="background:#ef9f27;"></i>ON Threshold</span>
           </div>
           <div class="mono" id="sweepCounter" style="color:var(--text-muted);">Sweep #0 · 1.50 s/รอบ</div>
         </div>
@@ -563,17 +625,17 @@
           <div class="arch-node core">
             <div class="title display" style="font-size:1.3rem;">ESP32-WROOM-32</div>
             <div class="meta" style="margin-top:8px;">
-              • สั่งจูนความถี่ผ่าน SPI (GPIO 27/25/26)<br>
-              • อ่านค่า RSSI 12-bit ADC (GPIO 34)<br>
-              • คำนวณมัธยฐาน + ฮิสเทอรีซิส + Auto-Lock<br>
-              • ส่งออก CSV 115200 bps เพื่อวิเคราะห์ผล
+              • จูนความถี่ผ่าน SPI (GPIO 27/25/26) + อ่าน RSSI ADC (GPIO 34)<br>
+              • Two-Stage: มัธยฐาน 2 รอบ + ตรวจ Video Sync (LM1881)<br>
+              • โหมด Auto-Lock ส่งภาพออกจอ + บันทึก Micro SD Card<br>
+              • ส่งออก CSV &amp; Serial CLI 115200 bps สำหรับดีบัก
             </div>
             <span class="arch-badge done">Compile + Wokwi + 6/6 Unit Tests</span>
           </div>
           <div class="arch-node" style="border-left-color:#a78bfa;">
-            <div class="title">ตัวสลับวิดีโอ (Analog Video Switch / MUX)</div>
-            <div class="meta">รับสัญญาณ CVBS จากตัวรับที่ ESP32 ล็อกช่อง ส่งออกจอสด</div>
-            <span class="arch-badge plan">ออกแบบระบบแล้ว · รอต่อฮาร์ดแวร์</span>
+            <div class="title">Video Switch / MUX + Video Sync (LM1881)</div>
+            <div class="meta">ตรวจยืนยันพัลส์ PAL/NTSC ลด False Alarm Wi-Fi และสลับสัญญาณภาพ CVBS ออกจอ 7"</div>
+            <span class="arch-badge plan">แผน v6 · รอประกอบฮาร์ดแวร์</span>
           </div>
         </div>
 
@@ -591,9 +653,9 @@
             <span class="arch-badge done">เฟส 1</span>
           </div>
           <div class="arch-node" style="border-left-color:#34d399;">
-            <div class="title">จอสี 7 นิ้ว (Live FPV Video Feed)</div>
-            <div class="meta">แสดงภาพวิดีโอสดจากกล้องของโดรน FPV ที่ดักรับได้</div>
-            <span class="arch-badge plan">Live Video Interception</span>
+            <div class="title">จอสี 7 นิ้ว + Micro SD Card Log</div>
+            <div class="meta">แสดงภาพวิดีโอสีเต็มความละเอียดจากโดรน พร้อมบันทึก Log (เวลา/ความถี่/RSSI)</div>
+            <span class="arch-badge plan">Live Video Interception + SD Log</span>
           </div>
         </div>
       </div>
@@ -653,8 +715,8 @@
 
       <div class="grid-3">
         <div class="card">
-          <h3><span class="step-num">01</span> สำรวจทฤษฎีและกฎ กสทช.</h3>
-          <p>ศึกษางานวิจัยด้าน Passive RF Drone Detection, ลักษณะสัญญาณวิดีโอ FPV อนาล็อก, หลักการ RSSI และประกาศ กสทช. ย่าน 5725–5850 MHz</p>
+          <h3><span class="step-num">01</span> สำรวจทฤษฎี เทียบงาน และกฎ กสทช.</h3>
+          <p>ศึกษางานวิจัยและเปรียบเทียบกับ <span class="mono">FPV_Intercept</span>, ลักษณะสัญญาณวิดีโอ FPV อนาล็อก, RSSI/Video Sync และประกาศ กสทช. ย่าน 5725–5850 MHz</p>
         </div>
         <div class="card">
           <h3><span class="step-num">02</span> เก็บ Requirements ผู้ใช้งาน</h3>
@@ -662,19 +724,19 @@
         </div>
         <div class="card">
           <h3><span class="step-num">03</span> ออกแบบฮาร์ดแวร์และโมเดล 3D</h3>
-          <p>ออกแบบระบบ 3 ย่านความถี่ เพิ่มวงจรสลับสัญญาณวิดีโอ (Video Switch/Multiplexer) และจอ 7 นิ้ว พร้อมสร้างโมเดล 3D แนวคิด</p>
+          <p>ออกแบบระบบ 3 ย่านความถี่, วงจรสลับสัญญาณวิดีโอ + จอสี 7 นิ้ว, วงจร Video Sync Detection, โมดูล Micro SD Card และโมเดล 3D แนวคิด</p>
         </div>
         <div class="card">
-          <h3><span class="step-num">04</span> เฟิร์มแวร์ ESP32 + Unit Test</h3>
-          <p>พัฒนาเฟิร์มแวร์สแกน 40 ช่อง + ตรรกะ Auto-Lock / Lock Channel เพื่อดึงภาพวิดีโอต่อเนื่อง พร้อมรัน Unit test (ผ่านแล้ว 6/6 เคส)</p>
+          <h3><span class="step-num">04</span> เฟิร์มแวร์ Two-Stage + CLI + Test</h3>
+          <p>พัฒนาเฟิร์มแวร์สแกน 40 ช่อง + Two-Stage (RSSI + Video Sync) + Auto-Lock + Micro SD Log + Serial CLI ดีบัก พร้อม Unit test (ผ่าน 6/6 เคส)</p>
         </div>
         <div class="card">
           <h3><span class="step-num">05</span> จัดทำ BOM และจำลอง Wokwi</h3>
           <p>จัดทำรายการสั่งซื้อเฟส 1 (งบประมาณ 1,500–2,800 บาท) และจำลองการทำงานของวงจร/ตรรกะตรวจจับบน Wokwi</p>
         </div>
         <div class="card">
-          <h3><span class="step-num">06</span> ทดสอบฮาร์ดแวร์และขยายผล</h3>
-          <p>ประกอบเครื่องจริง ปรับจูนเกณฑ์ Threshold วัดความคมชัดและเสถียรภาพของภาพวิดีโอที่ดักรับได้จริง และเตรียมขยายสู่ย่าน 1.2 / 3.3 GHz</p>
+          <h3><span class="step-num">06</span> ทดสอบภาพสีจริงและขยายผล</h3>
+          <p>ประกอบเครื่องจริง ปรับจูน Threshold ทดสอบความคมชัด/เสถียรภาพภาพสีและลดเตือนผิดจาก Wi-Fi 5.8 GHz พร้อมเตรียมขยายสู่ย่าน 1.2 / 3.3 GHz</p>
         </div>
       </div>
     </div>
@@ -843,15 +905,17 @@
       });
     });
 
-    // ---- Interactive Detector<40> Simulator ----
+    // ---- Interactive Two-Stage Detector<40> Simulator (RSSI + Video Sync) ----
     const ON_MARGIN = 250, OFF_MARGIN = 150, ON_SWEEPS = 2, OFF_SWEEPS = 3;
     const active = new Array(40).fill(false);
     const count = new Array(40).fill(0);
     let rssi = new Array(40).fill(500);
     let floorVal = 500, strongest = -1, sweepNum = 0;
-    let txOn = false, muted = false;
+    let simMode = "off"; // "off" | "fpv" | "wifi"
+    let muted = false;
 
     const toggleTxBtn = document.getElementById("toggleTxBtn");
+    const toggleWifiBtn = document.getElementById("toggleWifiBtn");
     const txChSelect = document.getElementById("txChSelect");
     const txPower = document.getElementById("txPower");
     const muteBtn = document.getElementById("muteBtn");
@@ -860,10 +924,20 @@
     const oledMute = document.getElementById("oledMute");
     const sweepCounter = document.getElementById("sweepCounter");
 
+    function updateSimButtons() {
+      toggleTxBtn.textContent = simMode === "fpv" ? "⏹ ปิดสัญญาณ FPV จำลอง" : "📡 จำลองโดรน FPV (มี Sync)";
+      toggleTxBtn.style.background = simMode === "fpv" ? "linear-gradient(135deg,#dc2626,#ef4444)" : "";
+      toggleWifiBtn.textContent = simMode === "wifi" ? "⏹ ปิด Wi-Fi จำลอง" : "📶 จำลอง Wi-Fi 5.8G (ไร้ Sync)";
+      toggleWifiBtn.style.borderColor = simMode === "wifi" ? "#a855f7" : "";
+      toggleWifiBtn.style.color = simMode === "wifi" ? "#e9d5ff" : "";
+    }
     toggleTxBtn.addEventListener("click", () => {
-      txOn = !txOn;
-      toggleTxBtn.textContent = txOn ? "⏹ ปิดสัญญาณ VTX จำลอง" : "📡 เปิดสัญญาณ VTX จำลอง";
-      toggleTxBtn.style.background = txOn ? "linear-gradient(135deg,#dc2626,#ef4444)" : "";
+      simMode = simMode === "fpv" ? "off" : "fpv";
+      updateSimButtons();
+    });
+    toggleWifiBtn.addEventListener("click", () => {
+      simMode = simMode === "wifi" ? "off" : "wifi";
+      updateSimButtons();
     });
     muteBtn.addEventListener("click", () => {
       muted = !muted;
@@ -874,15 +948,19 @@
     function runSweep() {
       sweepNum++;
       const targetIdx = parseInt(txChSelect.value, 10);
-      const targetFreq = FREQS[targetIdx];
+      const targetFreq = simMode === "wifi" ? 5745 : FREQS[targetIdx];
       const pwr = parseInt(txPower.value, 10);
 
       for (let i = 0; i < 40; i++) {
         let val = 500 + Math.round((Math.random() - 0.5) * 65);
-        if (txOn) {
+        if (simMode === "fpv") {
           const df = Math.abs(FREQS[i] - targetFreq);
           if (df === 0) val += pwr;
           else if (df <= 20) val += Math.round(pwr * Math.max(0, 1 - df / 24) * 0.45);
+        } else if (simMode === "wifi") {
+          // 20 MHz wideband bursty OFDM around 5745 MHz (Ch 149)
+          const df = Math.abs(FREQS[i] - targetFreq);
+          if (df <= 18) val += Math.round(pwr * (0.65 + Math.random() * 0.35) * (1 - df / 28));
         }
         rssi[i] = Math.min(4095, Math.max(0, val));
       }
@@ -903,15 +981,25 @@
         if (active[i] && (strongest < 0 || rssi[i] > rssi[strongest])) strongest = i;
       }
 
+      const hasValidSync = simMode === "fpv";
       if (strongest < 0) {
         oledL1.textContent = "5.8G scanning";
         oledL1.classList.remove("alert");
-      } else {
+        oledL1.style.color = "";
+        oledFloor.textContent = `floor ${floorVal} · SYNC: --`;
+      } else if (hasValidSync) {
         oledL1.textContent = `ALERT ${chName(strongest)} ${FREQS[strongest]}MHz [LOCK]`;
         oledL1.classList.add("alert");
+        oledL1.style.color = "";
+        oledFloor.textContent = `floor ${floorVal} · SYNC: PAL/NTSC OK`;
+      } else {
+        oledL1.textContent = `REJECTED ${FREQS[strongest]}MHz (NO SYNC)`;
+        oledL1.classList.remove("alert");
+        oledL1.style.color = "#c084fc";
+        oledFloor.textContent = `floor ${floorVal} · Wi-Fi IGNORED`;
       }
-      oledFloor.textContent = `floor ${floorVal}`;
-      sweepCounter.textContent = `Sweep #${sweepNum} · 1.50 s/รอบ · ${txOn ? "TX ON (" + chName(targetIdx) + ")" : "TX OFF"}`;
+      const modeLabel = simMode === "fpv" ? `FPV TX (${chName(targetIdx)})` : simMode === "wifi" ? "Wi-Fi 5745 MHz (No Sync)" : "TX OFF";
+      sweepCounter.textContent = `Sweep #${sweepNum} · 1.50 s/รอบ · ${modeLabel}`;
       drawSpectrum();
     }
 
@@ -957,10 +1045,10 @@
         const bh = Math.max(2, (rssi[i] / maxAdc) * plotH);
         const x = padL + i * step + (step - bw) / 2;
         const y = padT + plotH - bh;
-        ctx.fillStyle = active[i] ? "#ef4444" : "#378add";
+        ctx.fillStyle = active[i] ? (simMode === "wifi" ? "#a855f7" : "#ef4444") : "#378add";
         ctx.fillRect(x, y, bw, bh);
         if (i === strongest) {
-          ctx.fillStyle = "#fca5a5";
+          ctx.fillStyle = simMode === "wifi" ? "#d8b4fe" : "#fca5a5";
           ctx.fillRect(x, padT - 6, bw, 4);
         }
       }
