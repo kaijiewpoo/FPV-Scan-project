@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPV-SCAN — Passive Analog FPV Drone Detector &amp; Live Video Interceptor</title>
+  <meta name="description" content="ระบบตรวจจับและดักรับภาพวิดีโอสดจากโดรน FPV แบบ Passive ด้วยเครื่องรับพกพา 3 ย่านความถี่ (ESP32 + RX5808, เฟส 1 ย่าน 5.8 GHz)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070d16;
+      --bg-elev: #0e1826;
+      --bg-card: #122032;
+      --bg-card-hover: #172940;
+      --border: rgba(148, 179, 214, 0.16);
+      --border-strong: rgba(127, 180, 240, 0.35);
+      --text: #eef4fb;
+      --text-dim: #9db0c7;
+      --text-muted: #6f849c;
+      --b12: #1d9e75;
+      --b33: #ef9f27;
+      --b58: #378add;
+      --b58-hi: #7fb4f0;
+      --alert: #ef4444;
+      --ok: #22c55e;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --max-w: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(55, 138, 221, 0.18), transparent 70%),
+        linear-gradient(rgba(127, 180, 240, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(127, 180, 240, 0.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      color: var(--text);
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .display { font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif; }
+    a { color: var(--b58-hi); text-decoration: none; transition: color 0.18s; }
+    a:hover { color: #b8d8ff; }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 13, 22, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-w); margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; color: var(--text); letter-spacing: 0.6px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 12px var(--ok); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      font-size: 0.9rem; color: var(--text-dim);
+    }
+    .nav-links a { color: var(--text-dim); }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 600;
+      font-size: 0.92rem; cursor: pointer; border: 1px solid transparent;
+      transition: all 0.2s ease; white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, var(--b58));
+      color: #fff; box-shadow: 0 6px 24px rgba(55, 138, 221, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); color: #fff; box-shadow: 0 10px 28px rgba(55, 138, 221, 0.5); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04); color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.09); border-color: var(--border-strong); color: #fff; }
+    .btn-sm { padding: 7px 14px; font-size: 0.84rem; }
+
+    /* Containers & Sections */
+    .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+    section { padding: 76px 0; }
+    .sec-head { margin-bottom: 34px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 1.6px;
+      text-transform: uppercase; color: var(--b58-hi);
+      margin-bottom: 10px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1.25; font-weight: 700;
+    }
+    .sec-head p { color: var(--text-dim); max-width: 760px; margin-top: 10px; font-size: 1.02rem; }
+
+    /* Hero */
+    .hero { padding: 56px 0 64px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: rgba(18, 32, 50, 0.85); color: var(--text-dim);
+    }
+    .pill.blue { border-color: rgba(55,138,221,0.45); color: #93c5fd; background: rgba(55,138,221,0.12); }
+    .pill.green { border-color: rgba(29,158,117,0.45); color: #6ee7b7; background: rgba(29,158,117,0.12); }
+    .pill.amber { border-color: rgba(239,159,39,0.45); color: #fcd34d; background: rgba(239,159,39,0.12); }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.25rem); line-height: 1.15; font-weight: 700;
+      letter-spacing: -0.5px; margin-bottom: 14px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub { font-size: 1.08rem; color: var(--text-dim); margin-bottom: 12px; }
+    .hero-en { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .disclaimer {
+      padding: 12px 16px; border-radius: var(--radius-sm);
+      background: rgba(239, 159, 39, 0.08); border-left: 3px solid var(--b33);
+      font-size: 0.88rem; color: #e2cfa8;
+    }
+    .hero-visual {
+      position: relative; border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(127,180,240,0.08);
+    }
+    .hero-visual img { width: 100%; display: block; cursor: zoom-in; transition: transform 0.35s ease; }
+    .hero-visual:hover img { transform: scale(1.02); }
+    .hero-caption {
+      padding: 12px 16px; font-size: 0.82rem; color: var(--text-dim);
+      background: rgba(7, 13, 22, 0.85); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    /* Metric Strip */
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px;
+    }
+    .metric {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .metric:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .metric .val { font-size: 1.65rem; font-weight: 700; color: var(--b58-hi); line-height: 1.2; }
+    .metric .lbl { font-size: 0.9rem; font-weight: 600; margin-top: 6px; }
+    .metric .sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+    }
+    .card h3 { font-size: 1.12rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+    .card p, .card li { color: var(--text-dim); font-size: 0.95rem; }
+    .card ul { padding-left: 18px; }
+    .card li + li { margin-top: 6px; }
+
+    /* Interactive RF Simulator */
+    .sim-box {
+      background: linear-gradient(180deg, #0d1828, #0a121e);
+      border: 1px solid var(--border-strong); border-radius: 20px;
+      padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .sim-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .oled-screen {
+      background: #02060b; border: 2px solid #2a3f57; border-radius: 10px;
+      padding: 12px 16px; min-width: 290px; font-family: 'JetBrains Mono', monospace;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.14);
+    }
+    .oled-line1 { font-size: 0.96rem; font-weight: 700; color: #38bdf8; }
+    .oled-line1.alert { color: #f87171; animation: blink 0.6s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .oled-line2 { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; display: flex; justify-content: space-between; }
+    .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sim-select, .sim-range {
+      background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-family: inherit; font-size: 0.86rem;
+    }
+    .sim-canvas-wrap {
+      position: relative; width: 100%; height: 240px;
+      background: #060b12; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden;
+    }
+    #spectrumCanvas { width: 100%; height: 100%; display: block; }
+    .sim-legend {
+      display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px;
+      font-size: 0.82rem; color: var(--text-dim); align-items: center; justify-content: space-between;
+    }
+    .dot-l { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+    /* Architecture Diagram */
+    .arch-grid {
+      display: grid; grid-template-columns: 1fr auto 1.1fr auto 1fr; gap: 16px; align-items: center;
+    }
+    .arch-col { display: flex; flex-direction: column; gap: 12px; }
+    .arch-node {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-left: 4px solid var(--b58); border-radius: 12px; padding: 14px 16px;
+    }
+    .arch-node.b12 { border-left-color: var(--b12); }
+    .arch-node.b33 { border-left-color: var(--b33); }
+    .arch-node.b58 { border-left-color: var(--b58); }
+    .arch-node.core {
+      border-left-color: #60a5fa; background: linear-gradient(145deg, #13253c, #0f1b2b);
+      padding: 20px; text-align: center;
+    }
+    .arch-node .title { font-weight: 700; font-size: 0.96rem; }
+    .arch-node .meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 3px; }
+    .arch-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 8px;
+      border-radius: 999px; margin-top: 6px;
+    }
+    .arch-badge.done { background: rgba(34,197,94,0.16); color: #86efac; }
+    .arch-badge.plan { background: rgba(148,163,184,0.14); color: #cbd5e1; }
+    .arch-arrow { color: var(--text-muted); font-size: 1.5rem; text-align: center; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .gal-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .gal-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+    .gal-card img {
+      width: 100%; height: 210px; object-fit: cover; background: #0a121c; cursor: zoom-in;
+    }
+    .gal-card img.contain { object-fit: contain; padding: 12px; background: #f8fafc; }
+    .gal-body { padding: 16px; flex: 1; }
+    .gal-body h3 { font-size: 0.98rem; margin-bottom: 6px; }
+    .gal-body p { font-size: 0.84rem; color: var(--text-dim); }
+
+    /* Steps & Progress */
+    .step-num {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: rgba(55,138,221,0.18); color: var(--b58-hi);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.06); height: 10px; border-radius: 999px; overflow: hidden;
+      margin: 10px 0 22px;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 57%;
+      background: linear-gradient(90deg, var(--b12), var(--b58));
+      border-radius: 999px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(255,255,255,0.03); color: var(--text); font-weight: 600; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-dim); }
+    .status-ok { color: #86efac; font-weight: 600; }
+    .status-wait { color: #cbd5e1; }
+
+    /* Filter Pills for Channel Table */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-dim); cursor: pointer;
+      font-size: 0.84rem; font-family: inherit; transition: all 0.15s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(55,138,221,0.2); border-color: var(--b58-hi); color: #fff;
+    }
+    .tag-nbtc {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;
+      background: rgba(34,197,94,0.15); color: #86efac;
+    }
+    .tag-out {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;
+      background: rgba(239,159,39,0.15); color: #fcd34d;
+    }
+
+    /* Keywords */
+    .kw-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .kw {
+      padding: 5px 12px; border-radius: 8px; font-size: 0.82rem;
+      background: rgba(127,180,240,0.09); border: 1px solid var(--border); color: var(--b58-hi);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0 48px;
+      color: var(--text-muted); font-size: 0.88rem;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(4, 8, 14, 0.92);
+      display: none; align-items: center; justify-content: center; flex-direction: column;
+      padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 12px; border: 1px solid var(--border-strong); background: #0d1622; }
+    .lightbox p { color: var(--text-dim); margin-top: 12px; font-size: 0.92rem; text-align: center; max-width: 760px; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .arch-grid, .gallery-grid, .grid-3 { grid-template-columns: 1fr; }
+      .metrics, .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .arch-arrow { transform: rotate(90deg); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .metrics, .grid-2 { grid-template-columns: 1fr; }
+      section { padding: 52px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand display">
+        <span class="brand-dot"></span>
+        <span>FPV-SCAN</span>
+      </a>
+      <div class="nav-links">
+        <a href="#objective">จุดประสงค์</a>
+        <a href="#simulator">จำลองสเปกตรัม</a>
+        <a href="#architecture">สถาปัตยกรรม</a>
+        <a href="#models">โมเดล 3D</a>
+        <a href="#methodology">ขั้นตอน</a>
+        <a href="#channels">40 ช่อง 5.8 GHz</a>
+        <a href="#status">สถานะ</a>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-ghost btn-sm" href="./presentation/">สไลด์นำเสนอ</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/kaijiewpoo/FPV-Scan-project" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="top" class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="pill-row">
+            <span class="pill green">● PASSIVE RX-ONLY</span>
+            <span class="pill blue">5.8 GHz PHASE 1</span>
+            <span class="pill amber">ESP32 + RX5808</span>
+          </div>
+          <h1 class="display">FPV-SCAN<br><span>Live Video Interceptor</span></h1>
+          <p class="hero-sub">
+            ระบบตรวจจับและดักรับภาพวิดีโอสดจากโดรน FPV แบบ Passive ด้วยเครื่องรับพกพา 3 ย่านความถี่
+          </p>
+          <p class="hero-en mono">
+            Passive Analog FPV Drone Video Signal Detector &amp; Live Video Interceptor (Handheld, 5.8 GHz Phase 1)
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#simulator">▶ ทดลองจำลองการสแกน 5.8 GHz</a>
+            <a class="btn btn-ghost" href="https://htmlpreview.github.io/?https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/model/fpv_detector_landscape_exploded_3d.html" target="_blank" rel="noopener">🧊 เปิดโมเดล 3D โต้ตอบได้</a>
+            <a class="btn btn-ghost" href="./thesis/thesis-ch1-5.pdf" target="_blank" rel="noopener">📄 เล่มบทที่ 1–5 (PDF)</a>
+          </div>
+          <div class="disclaimer">
+            <strong>หมายเหตุ:</strong> โครงงานปริญญานิพนธ์ต้นแบบเพื่อการศึกษา ไม่ใช่ระบบป้องกันที่พร้อมใช้งานจริง รับสัญญาณอย่างเดียว (ไม่ปล่อยคลื่นรบกวน) และรองรับเฉพาะโดรนวิดีโออนาล็อก
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img src="images/concept-render-3d.jpg" alt="ภาพเรนเดอร์ 3D แนวคิดเครื่อง FPV-SCAN แสดงภาพวิดีโอสดบนจอ 7 นิ้ว" data-zoom="ภาพเรนเดอร์ 3D แนวคิดเครื่อง FPV-SCAN ขณะดักรับและแสดงผลภาพวิดีโอสด (Live Video Interception) บนจอสี 7 นิ้ว พร้อมจอ OLED แสดงสถานะและเสา 3 ย่าน">
+          <div class="hero-caption">
+            <span><strong>Concept Render</strong> · จอสี 7" + OLED RSSI + 3 เสาอากาศ</span>
+            <span class="mono" style="color:#7fb4f0;">คลิกขยาย</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics -->
+      <div class="metrics">
+        <div class="metric">
+          <div class="val mono">5.8 GHz</div>
+          <div class="lbl">40 ช่องมาตรฐาน (เฟส 1)</div>
+          <div class="sub">รองรับขยายสู่ 1.2 / 3.3 GHz</div>
+        </div>
+        <div class="metric">
+          <div class="val mono">~1.5 s</div>
+          <div class="lbl">ความเร็วต่อรอบสแกน</div>
+          <div class="sub">35 ms/ช่อง · แจ้งเตือนหลังพบ 2 รอบ</div>
+        </div>
+        <div class="metric">
+          <div class="val mono">1,500–2,800 ฿</div>
+          <div class="lbl">ต้นทุนประมาณการเฟส 1</div>
+          <div class="sub">เทียบเชิงพาณิชย์เริ่มต้น ~1,000 USD</div>
+        </div>
+        <div class="metric">
+          <div class="val mono" style="color:#4ade80;">6 / 6 PASS</div>
+          <div class="lbl">Unit Test + จำลอง Wokwi</div>
+          <div class="sub">pio test -e native · รอทดสอบฮาร์ดแวร์</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Objective & Background -->
+  <section id="objective">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">01 · Objective &amp; Background</div>
+        <h2>จุดประสงค์และที่มาของโครงงาน</h2>
+        <p>
+          พัฒนาเครื่องรับสัญญาณแบบพกพาชนิดรับอย่างเดียว (Passive) ต้นทุนประมาณ 1,500–2,800 บาท เพื่อ<strong>ดักรับและแสดงผลภาพวิดีโอสดจากมุมมองของโดรน FPV ระบบอนาล็อก</strong>ในบริเวณใกล้เคียงได้ทันที ควบคู่กับระบบแจ้งเตือนด้วยจอ OLED เสียง และไฟสัญญาณ
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🎯 เป้าหมายหลัก (Live Video Interception)</h3>
+          <ul>
+            <li><strong>เฟส 1 (5.8 GHz):</strong> ใช้ ESP32 ควบคุมโมดูลรับ RX5808 ผ่าน SPI ไล่สแกน 40 ช่องมาตรฐานรอบละ ~1.5 วินาที พร้อมตรรกะ Auto-Lock / Lock Channel เพื่อดึงภาพวิดีโอสดต่อเนื่อง</li>
+            <li><strong>เฟสขยายผล (3 ย่าน):</strong> เพิ่มภาครับย่าน 1.2 GHz และ 3.3 GHz ต่อผ่านวงจรสลับสัญญาณวิดีโอ (Analog Video Switch/Multiplexer) ออกจอสีขนาด 7 นิ้ว</li>
+            <li><strong>ข้อได้เปรียบแบบ Passive:</strong> ไม่ปล่อยคลื่นวิทยุหรือคลื่นรบกวน (Non-jamming) ต้นทุนต่ำ พกพาสะดวก และไม่เปิดเผยตำแหน่งผู้ใช้งาน</li>
+          </ul>
+          <div class="kw-list">
+            <span class="kw">โดรน FPV</span>
+            <span class="kw">การตรวจจับแบบพาสซีฟ</span>
+            <span class="kw">RSSI</span>
+            <span class="kw">ESP32</span>
+            <span class="kw">RX5808</span>
+            <span class="kw">Live Video Interception</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🌍 บริบทและข้อมูลอ้างอิงจากสนามรบ</h3>
+          <ul>
+            <li>โดรน FPV อนาล็อกราคาเพียง <strong>400–500 USD</strong> บินเร็วและต่ำ ตรวจจับด้วยสายตาหรือเรดาร์ได้ยาก ขณะที่เครื่องตรวจจับเฉพาะทางเชิงพาณิชย์เริ่มต้นราว <strong>1,000 USD</strong></li>
+            <li>รายงานแพทย์สนามชาวยูเครนระบุว่า <strong>60–70%</strong> ของผู้บาดเจ็บแนวหน้าที่รักษามาจากโดรน FPV</li>
+            <li>กระทรวงกลาโหมยูเครนรายงานทหารรัสเซียเสียชีวิตหรือบาดเจ็บจากโดรนเกิน <strong>300,000 ราย</strong> ตั้งแต่ต้นปี 2026 (<a href="https://mod.gov.ua/en/news/russian-casualties-from-drones-302000-in-2026" target="_blank" rel="noopener">mod.gov.ua</a>)</li>
+            <li>นักวิเคราะห์อิสระประเมินโดรนเป็นสาเหตุ <strong>70–80%</strong> ของความสูญเสียฝั่งรัสเซีย (<a href="https://kyivindependent.com/russian-losses-in-ukraine-may-have-set-a-grim-new-record/" target="_blank" rel="noopener">Kyiv Independent</a>)</li>
+            <li>สหประชาชาติบันทึกพลเรือนบาดเจ็บและเสียชีวิตจากโดรนระยะใกล้ <strong>3,030 ราย</strong> (ก.พ. 2022 – เม.ย. 2025) (<a href="https://ukraine.un.org/en/node/298136" target="_blank" rel="noopener">UN Ukraine</a>)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive RF Spectrum Simulator -->
+  <section id="simulator" style="background:rgba(15,26,40,0.45);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">02 · Live Algorithm Demo</div>
+        <h2>ตัวจำลองอัลกอริทึมตรวจจับ 5.8 GHz (จำลองจาก <span class="mono">detector.h</span>)</h2>
+        <p>
+          ลองกดปุ่มจำลองสัญญาณโดรน FPV ด้านล่างเพื่อดูการทำงานจริงของตรรกะ <strong>Median Noise Floor + Hysteresis (ON=250 / OFF=150) + ยืนยัน 2 รอบติดกัน</strong> ก่อนล็อกช่องและแจ้งเตือน
+        </p>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-top">
+          <div class="oled-screen">
+            <div id="oledL1" class="oled-line1">5.8G scanning</div>
+            <div class="oled-line2">
+              <span id="oledFloor">floor 500</span>
+              <span id="oledMute"></span>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <button id="toggleTxBtn" class="btn btn-primary btn-sm" type="button">📡 เปิดสัญญาณ VTX จำลอง</button>
+            <select id="txChSelect" class="sim-select mono" aria-label="เลือกช่อง VTX">
+              <option value="27" selected>F4 · 5800 MHz (กสทช.)</option>
+              <option value="0">A1 · 5865 MHz</option>
+              <option value="3">A4 · 5805 MHz (กสทช.)</option>
+              <option value="11">B4 · 5790 MHz (กสทช.)</option>
+              <option value="19">E4 · 5645 MHz</option>
+              <option value="36">R5 · 5806 MHz (กสทช.)</option>
+            </select>
+            <label style="font-size:0.84rem;color:var(--text-dim);display:flex;align-items:center;gap:6px;">
+              ความแรง
+              <input id="txPower" class="sim-range" type="range" min="100" max="3200" value="1600" style="width:110px;">
+            </label>
+            <button id="muteBtn" class="btn btn-ghost btn-sm" type="button">🔇 MUTE</button>
+          </div>
+        </div>
+
+        <div class="sim-canvas-wrap">
+          <canvas id="spectrumCanvas"></canvas>
+        </div>
+
+        <div class="sim-legend">
+          <div>
+            <span><i class="dot-l" style="background:#378add;"></i>RSSI 40 ช่อง (A/B/E/F/R)</span> &nbsp;
+            <span><i class="dot-l" style="background:#ef4444;"></i>ช่องที่ล็อก/แจ้งเตือน (≥ 2 รอบ)</span> &nbsp;
+            <span><i class="dot-l" style="background:#22c55e;"></i>Noise Floor (มัธยฐาน)</span> &nbsp;
+            <span><i class="dot-l" style="background:#ef9f27;"></i>ON Threshold (floor + 250)</span>
+          </div>
+          <div class="mono" id="sweepCounter" style="color:var(--text-muted);">Sweep #0 · 1.50 s/รอบ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section id="architecture">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">03 · System Architecture</div>
+        <h2>สถาปัตยกรรมระบบ 3 ย่านความถี่และการดักรับภาพวิดีโอ</h2>
+        <p>แยกภาครับ RF อิสระตามย่านความถี่ ส่งค่า RSSI ให้ ESP32 ประมวลผลและสั่งสลับสัญญาณวิดีโอ CVBS ออกจอแสดงผลสี 7 นิ้วเมื่อล็อกช่องได้</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-col">
+          <div class="arch-node b12">
+            <div class="title">เสา 1.2 GHz → โมดูลรับ 1.2G</div>
+            <div class="meta">เช่น SK1200-SPI / RX1264-SPI (1080–1700 MHz)</div>
+            <span class="arch-badge plan">เฟสขยายผล</span>
+          </div>
+          <div class="arch-node b33">
+            <div class="title">เสา 3.3 GHz → โมดูลรับ 3.3G</div>
+            <div class="meta">เช่น 3301Rx / RX3308 (3100–3700 MHz)</div>
+            <span class="arch-badge plan">เฟสขยายผล</span>
+          </div>
+          <div class="arch-node b58">
+            <div class="title">เสา 5.8 GHz → โมดูลรับ RX5808</div>
+            <div class="meta">ชิป RTC6715 ควบคุมผ่าน SPI · 40 ช่อง (5645–5945 MHz)</div>
+            <span class="arch-badge done">เฟส 1 (พร้อมใช้งานในโค้ด)</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow mono">→</div>
+
+        <div class="arch-col">
+          <div class="arch-node core">
+            <div class="title display" style="font-size:1.3rem;">ESP32-WROOM-32</div>
+            <div class="meta" style="margin-top:8px;">
+              • สั่งจูนความถี่ผ่าน SPI (GPIO 27/25/26)<br>
+              • อ่านค่า RSSI 12-bit ADC (GPIO 34)<br>
+              • คำนวณมัธยฐาน + ฮิสเทอรีซิส + Auto-Lock<br>
+              • ส่งออก CSV 115200 bps เพื่อวิเคราะห์ผล
+            </div>
+            <span class="arch-badge done">Compile + Wokwi + 6/6 Unit Tests</span>
+          </div>
+          <div class="arch-node" style="border-left-color:#a78bfa;">
+            <div class="title">ตัวสลับวิดีโอ (Analog Video Switch / MUX)</div>
+            <div class="meta">รับสัญญาณ CVBS จากตัวรับที่ ESP32 ล็อกช่อง ส่งออกจอสด</div>
+            <span class="arch-badge plan">ออกแบบระบบแล้ว · รอต่อฮาร์ดแวร์</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow mono">→</div>
+
+        <div class="arch-col">
+          <div class="arch-node" style="border-left-color:#38bdf8;">
+            <div class="title">จอ OLED 0.96" (SSD1306 I2C)</div>
+            <div class="meta">แสดงความถี่ที่พบ, ระดับพื้น และกราฟแท่ง 40 ช่อง</div>
+            <span class="arch-badge done">เฟส 1</span>
+          </div>
+          <div class="arch-node" style="border-left-color:#f87171;">
+            <div class="title">บัซเซอร์ + LED + ปุ่ม MUTE</div>
+            <div class="meta">แจ้งเตือนเสียง/ไฟเป็นจังหวะ พร้อมปุ่มปิดเสียงชั่วคราว</div>
+            <span class="arch-badge done">เฟส 1</span>
+          </div>
+          <div class="arch-node" style="border-left-color:#34d399;">
+            <div class="title">จอสี 7 นิ้ว (Live FPV Video Feed)</div>
+            <div class="meta">แสดงภาพวิดีโอสดจากกล้องของโดรน FPV ที่ดักรับได้</div>
+            <span class="arch-badge plan">Live Video Interception</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Models & Visual Gallery -->
+  <section id="models" style="background:rgba(15,26,40,0.45);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">04 · Concept Models &amp; Hardware Design</div>
+        <h2>แกลเลอรีโมเดล 3D และโครงสร้างตัวเครื่อง</h2>
+        <p>คลิกที่ภาพเพื่อขยายเต็มจอ หรือเปิดดูโมเดล 3 มิติแบบแยกชิ้นส่วนโต้ตอบได้บนเบราว์เซอร์</p>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="gal-card">
+          <img src="images/concept-render-3d.jpg" alt="3D Render FPV-SCAN" data-zoom="ภาพเรนเดอร์ 3D แนวคิดตัวเครื่อง FPV-SCAN แนวนอน แสดงภาพวิดีโอสดจากโดรนบนจอสี 7 นิ้ว พร้อมจอ OLED แสดงสถานะล็อกช่อง">
+          <div class="gal-body">
+            <h3>3D Product Concept Render</h3>
+            <p>ตัวเครื่องพกพาแนวนอน จอสี 7" แสดงภาพวิดีโอสดที่ดักรับได้, OLED ด้านล่าง, ไฟ Alert, บัซเซอร์ และปุ่ม Mute</p>
+          </div>
+        </div>
+
+        <div class="gal-card">
+          <img src="images/concept-exploded-3d.jpg" alt="Exploded View 3D" data-zoom="ภาพแยกชิ้นส่วน 3D (Exploded View) แสดงชั้นของฝาหน้า, จอ LCD 7 นิ้ว, จอ OLED, บอร์ดควบคุม ESP32 + Video Switch, โมดูลรับ RF 3 ย่าน และก้อนแบตเตอรี่">
+          <div class="gal-body">
+            <h3>Exploded View 3D</h3>
+            <p>แสดงการจัดวางภายใน: แยกฝั่งภาครับ RF 3 ย่านออกจากบอร์ดควบคุมดิจิทัล ESP32, ตัวสลับวิดีโอ และชุดแบตเตอรี่</p>
+          </div>
+        </div>
+
+        <div class="gal-card">
+          <img class="contain" src="images/concept-handheld.svg" alt="Concept Handheld SVG" data-zoom="ภาพร่างแนวคิดเบื้องต้นแสดงตำแหน่งเสา 3 ย่าน (1.2 / 3.3 / 5.8 GHz), จอ OLED, LED, ปุ่มปิดเสียง และบัซเซอร์">
+          <div class="gal-body">
+            <h3>Concept Schematic (SVG)</h3>
+            <p>ภาพร่างการจัดวางองค์ประกอบหลักบนแผงหน้าปัดและระยะห่างขั้ว SMA 3 ย่านความถี่</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;">
+        <a class="btn btn-primary" href="https://htmlpreview.github.io/?https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/model/fpv_detector_landscape_exploded_3d.html" target="_blank" rel="noopener">🧊 เปิดโมเดล 3D Interactive (Three.js)</a>
+        <a class="btn btn-ghost" href="https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/hardware/BOM-phase1.md" target="_blank" rel="noopener">🧾 ดูรายการสั่งซื้อ BOM เฟส 1</a>
+        <a class="btn btn-ghost" href="https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/hardware/bringup-phase1.md" target="_blank" rel="noopener">🔧 คู่มือประกอบทีละขั้น</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6-Step Methodology -->
+  <section id="methodology">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">05 · Methodology</div>
+        <h2>สิ่งที่ต้องทำเพื่อให้บรรลุจุดประสงค์ (6 ขั้นตอน)</h2>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="step-num">01</span> สำรวจทฤษฎีและกฎ กสทช.</h3>
+          <p>ศึกษางานวิจัยด้าน Passive RF Drone Detection, ลักษณะสัญญาณวิดีโอ FPV อนาล็อก, หลักการ RSSI และประกาศ กสทช. ย่าน 5725–5850 MHz</p>
+        </div>
+        <div class="card">
+          <h3><span class="step-num">02</span> เก็บ Requirements ผู้ใช้งาน</h3>
+          <p>จัดทำแบบสอบถามและสัมภาษณ์ผู้ใช้งานจริงเพื่อกำหนดคุณลักษณะและตัวชี้วัดสมรรถนะที่ตอบโจทย์การใช้งานภาคสนาม</p>
+        </div>
+        <div class="card">
+          <h3><span class="step-num">03</span> ออกแบบฮาร์ดแวร์และโมเดล 3D</h3>
+          <p>ออกแบบระบบ 3 ย่านความถี่ เพิ่มวงจรสลับสัญญาณวิดีโอ (Video Switch/Multiplexer) และจอ 7 นิ้ว พร้อมสร้างโมเดล 3D แนวคิด</p>
+        </div>
+        <div class="card">
+          <h3><span class="step-num">04</span> เฟิร์มแวร์ ESP32 + Unit Test</h3>
+          <p>พัฒนาเฟิร์มแวร์สแกน 40 ช่อง + ตรรกะ Auto-Lock / Lock Channel เพื่อดึงภาพวิดีโอต่อเนื่อง พร้อมรัน Unit test (ผ่านแล้ว 6/6 เคส)</p>
+        </div>
+        <div class="card">
+          <h3><span class="step-num">05</span> จัดทำ BOM และจำลอง Wokwi</h3>
+          <p>จัดทำรายการสั่งซื้อเฟส 1 (งบประมาณ 1,500–2,800 บาท) และจำลองการทำงานของวงจร/ตรรกะตรวจจับบน Wokwi</p>
+        </div>
+        <div class="card">
+          <h3><span class="step-num">06</span> ทดสอบฮาร์ดแวร์และขยายผล</h3>
+          <p>ประกอบเครื่องจริง ปรับจูนเกณฑ์ Threshold วัดความคมชัดและเสถียรภาพของภาพวิดีโอที่ดักรับได้จริง และเตรียมขยายสู่ย่าน 1.2 / 3.3 GHz</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 40-Channel 5.8 GHz Table -->
+  <section id="channels" style="background:rgba(15,26,40,0.45);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">06 · 5.8 GHz Frequency Map</div>
+        <h2>ตาราง 40 ช่องมาตรฐาน 5.8 GHz และค่ารีจิสเตอร์ RTC6715</h2>
+        <p>คำนวณค่ารีจิสเตอร์ SPI (<span class="mono">0x01</span>) ด้วยสูตรเดียวกับเฟิร์มแวร์ พร้อมแสดงสถานะช่วงความถี่ใช้งานทั่วไปของ กสทช. (5725–5850 MHz) สำหรับใช้เลือกช่องทดสอบ VTX อย่างปลอดภัย</p>
+      </div>
+
+      <div class="filter-row" id="bandFilters">
+        <button class="filter-btn active" data-band="ALL">ทั้งหมด (40 ช่อง)</button>
+        <button class="filter-btn" data-band="NBTC">เฉพาะในย่าน กสทช. 5725–5850 MHz</button>
+        <button class="filter-btn" data-band="A">Band A</button>
+        <button class="filter-btn" data-band="B">Band B</button>
+        <button class="filter-btn" data-band="E">Band E</button>
+        <button class="filter-btn" data-band="F">Band F (FatShark)</button>
+        <button class="filter-btn" data-band="R">Band R (Raceband)</button>
+      </div>
+
+      <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ช่อง</th>
+              <th>ความถี่ (MHz)</th>
+              <th>RTC6715 Reg (0x01)</th>
+              <th>สถานะช่วง 5725–5850 MHz (กสทช.)</th>
+            </tr>
+          </thead>
+          <tbody id="channelTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Status & Resources -->
+  <section id="status">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">07 · Progress &amp; Resources</div>
+        <h2>สถานะความคืบหน้าและเอกสารใน Repository</h2>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong>ความคืบหน้าภาพรวม (4 จาก 7 หัวข้องานหลักเสร็จสิ้นแล้ว)</strong>
+          <span class="mono" style="color:#4ade80;">57% · Phase 1 Software Ready</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill"></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ระยะ / หัวข้องาน</th>
+                <th>รายละเอียดงาน</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ออกแบบระบบ</td><td>ออกแบบแนวคิดและโมเดล 3D</td><td class="status-ok">✅ ร่างแรก</td></tr>
+              <tr><td>เฟิร์มแวร์เฟส 1</td><td>เฟิร์มแวร์สแกนย่าน 5.8 GHz (40 ช่อง)</td><td class="status-ok">✅ compile ผ่าน</td></tr>
+              <tr><td>การจำลองระบบ</td><td>จำลองวงจรและตรรกะบน Wokwi</td><td class="status-ok">✅ ผ่าน</td></tr>
+              <tr><td>การทดสอบหน่วย</td><td>Unit test ตรรกะตรวจจับ (<span class="mono">pio test -e native</span>)</td><td class="status-ok">✅ ผ่าน (6/6 เคส)</td></tr>
+              <tr><td>ฮาร์ดแวร์เฟส 1</td><td>ประกอบวงจรและทดสอบกับฮาร์ดแวร์จริง</td><td class="status-wait">⬜ รออุปกรณ์</td></tr>
+              <tr><td>ขยายผลความถี่</td><td>พัฒนาภาครับย่าน 1.2 / 3.3 GHz</td><td class="status-wait">⬜ ยังไม่เริ่ม</td></tr>
+              <tr><td>กลศาสตร์และ RF</td><td>ออกแบบเสาอากาศและกล่องบรรจุเครื่อง</td><td class="status-wait">⬜ ยังไม่เริ่ม</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>📂 ลิงก์เอกสารและโค้ดสำคัญ</h3>
+          <ul>
+            <li><a href="https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/docs/proposal.md" target="_blank" rel="noopener">docs/proposal.md</a> — ข้อเสนอโครงงานและสเปก</li>
+            <li><a href="./thesis/thesis-ch1-5.pdf" target="_blank" rel="noopener">docs/thesis/thesis-ch1-5.pdf</a> — ร่างเล่มปริญญานิพนธ์บทที่ 1–5</li>
+            <li><a href="./presentation/" target="_blank" rel="noopener">docs/presentation/</a> — สไลด์นำเสนอโครงงาน</li>
+            <li><a href="https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/firmware/README.md" target="_blank" rel="noopener">firmware/README.md</a> — โค้ด ESP32 การต่อสาย และวิธีจำลอง Wokwi</li>
+            <li><a href="https://github.com/kaijiewpoo/FPV-Scan-project/blob/main/hardware/BOM-phase1.md" target="_blank" rel="noopener">hardware/BOM-phase1.md</a> — รายการสั่งซื้อเฟส 1 (1,500–2,800 บาท)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>⚠️ ขอบเขตและข้อจำกัดของระบบ</h3>
+          <ul>
+            <li><strong>รับสัญญาณอย่างเดียว (Passive):</strong> ไม่ส่งและไม่รบกวนสัญญาณ (Non-jamming)</li>
+            <li><strong>เฉพาะวิดีโออนาล็อก:</strong> ไม่รองรับโดรนวิดีโอดิจิทัล (DJI O3/O4, Walksnail) และโดรนไฟเบอร์ออปติก</li>
+            <li><strong>ความครอบคลุมความถี่:</strong> สแกนเฉพาะ 40 ช่องมาตรฐาน ไม่สแกนต่อเนื่องเต็มช่วงสเปกตรัม</li>
+            <li><strong>สัญญาณร่วมย่าน:</strong> การวัด RSSI อย่างเดียวแยก Wi-Fi 5 GHz ไม่ได้ (วางแผนต่อยอดด้วย LM1881 sync separator)</li>
+            <li><strong>ข้อกำหนดกฎหมาย:</strong> ทดสอบเฉพาะในพื้นที่ที่ได้รับอนุญาต และปฏิบัติตามประกาศ กสทช.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <strong style="color:var(--text);">FPV-SCAN</strong> · Passive Analog FPV Drone Video Signal Detector &amp; Live Video Interceptor
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="https://github.com/kaijiewpoo/FPV-Scan-project" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="./presentation/">Presentation</a>
+        <a href="./thesis/thesis-ch1-5.pdf">Thesis PDF</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <img id="lbImg" src="" alt="">
+    <p id="lbCap"></p>
+  </div>
+
+  <script>
+    // ---- Exact 40 channels from firmware/phase1/include/config.h ----
+    const BANDS = "ABEFR";
+    const FREQS = [
+      5865, 5845, 5825, 5805, 5785, 5765, 5745, 5725, // A
+      5733, 5752, 5771, 5790, 5809, 5828, 5847, 5866, // B
+      5705, 5685, 5665, 5645, 5885, 5905, 5925, 5945, // E
+      5740, 5760, 5780, 5800, 5820, 5840, 5860, 5880, // F
+      5658, 5695, 5732, 5769, 5806, 5843, 5880, 5917  // R
+    ];
+
+    function chName(i) { return BANDS[Math.floor(i / 8)] + (i % 8 + 1); }
+    function rtc6715Reg(f) {
+      const tf = Math.floor((f - 479) / 2);
+      return ((Math.floor(tf / 32) << 7) | (tf % 32));
+    }
+
+    // ---- Render 40-Channel Table ----
+    const tbody = document.getElementById("channelTableBody");
+    function renderTable(filter) {
+      tbody.innerHTML = "";
+      FREQS.forEach((f, i) => {
+        const band = BANDS[Math.floor(i / 8)];
+        const inNbtc = f >= 5725 && f <= 5850;
+        if (filter === "NBTC" && !inNbtc) return;
+        if (filter !== "ALL" && filter !== "NBTC" && band !== filter) return;
+        const tr = document.createElement("tr");
+        const regHex = "0x" + rtc6715Reg(f).toString(16).toUpperCase().padStart(4, "0");
+        tr.innerHTML = `
+          <td class="mono" style="color:var(--text);font-weight:600;">${chName(i)}</td>
+          <td class="mono">${f} MHz</td>
+          <td class="mono" style="color:var(--b58-hi);">${regHex}</td>
+          <td>${inNbtc ? '<span class="tag-nbtc">อยู่ในย่าน กสทช. (≤ 1W e.i.r.p.)</span>' : '<span class="tag-out">นอกช่วง 5725–5850 MHz</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    renderTable("ALL");
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable(btn.dataset.band);
+      });
+    });
+
+    // ---- Interactive Detector<40> Simulator ----
+    const ON_MARGIN = 250, OFF_MARGIN = 150, ON_SWEEPS = 2, OFF_SWEEPS = 3;
+    const active = new Array(40).fill(false);
+    const count = new Array(40).fill(0);
+    let rssi = new Array(40).fill(500);
+    let floorVal = 500, strongest = -1, sweepNum = 0;
+    let txOn = false, muted = false;
+
+    const toggleTxBtn = document.getElementById("toggleTxBtn");
+    const txChSelect = document.getElementById("txChSelect");
+    const txPower = document.getElementById("txPower");
+    const muteBtn = document.getElementById("muteBtn");
+    const oledL1 = document.getElementById("oledL1");
+    const oledFloor = document.getElementById("oledFloor");
+    const oledMute = document.getElementById("oledMute");
+    const sweepCounter = document.getElementById("sweepCounter");
+
+    toggleTxBtn.addEventListener("click", () => {
+      txOn = !txOn;
+      toggleTxBtn.textContent = txOn ? "⏹ ปิดสัญญาณ VTX จำลอง" : "📡 เปิดสัญญาณ VTX จำลอง";
+      toggleTxBtn.style.background = txOn ? "linear-gradient(135deg,#dc2626,#ef4444)" : "";
+    });
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      oledMute.textContent = muted ? "MUTE" : "";
+      muteBtn.style.borderColor = muted ? "#ef9f27" : "";
+    });
+
+    function runSweep() {
+      sweepNum++;
+      const targetIdx = parseInt(txChSelect.value, 10);
+      const targetFreq = FREQS[targetIdx];
+      const pwr = parseInt(txPower.value, 10);
+
+      for (let i = 0; i < 40; i++) {
+        let val = 500 + Math.round((Math.random() - 0.5) * 65);
+        if (txOn) {
+          const df = Math.abs(FREQS[i] - targetFreq);
+          if (df === 0) val += pwr;
+          else if (df <= 20) val += Math.round(pwr * Math.max(0, 1 - df / 24) * 0.45);
+        }
+        rssi[i] = Math.min(4095, Math.max(0, val));
+      }
+
+      const sorted = [...rssi].sort((a, b) => a - b);
+      floorVal = sorted[20];
+      for (let i = 0; i < 40; i++) {
+        const delta = rssi[i] - floorVal;
+        const flip = active[i] ? delta < OFF_MARGIN : delta >= ON_MARGIN;
+        count[i] = flip ? count[i] + 1 : 0;
+        if (count[i] >= (active[i] ? OFF_SWEEPS : ON_SWEEPS)) {
+          active[i] = !active[i];
+          count[i] = 0;
+        }
+      }
+      strongest = -1;
+      for (let i = 0; i < 40; i++) {
+        if (active[i] && (strongest < 0 || rssi[i] > rssi[strongest])) strongest = i;
+      }
+
+      if (strongest < 0) {
+        oledL1.textContent = "5.8G scanning";
+        oledL1.classList.remove("alert");
+      } else {
+        oledL1.textContent = `ALERT ${chName(strongest)} ${FREQS[strongest]}MHz [LOCK]`;
+        oledL1.classList.add("alert");
+      }
+      oledFloor.textContent = `floor ${floorVal}`;
+      sweepCounter.textContent = `Sweep #${sweepNum} · 1.50 s/รอบ · ${txOn ? "TX ON (" + chName(targetIdx) + ")" : "TX OFF"}`;
+      drawSpectrum();
+    }
+
+    const canvas = document.getElementById("spectrumCanvas");
+    const ctx = canvas.getContext("2d");
+    function drawSpectrum() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 16, padR = 16, padT = 18, padB = 26;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxAdc = 4095;
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148,179,214,0.1)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g++) {
+        const y = padT + plotH * (1 - g / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      }
+
+      // Noise floor & ON threshold lines
+      const yFloor = padT + plotH * (1 - floorVal / maxAdc);
+      const yOn = padT + plotH * (1 - Math.min(maxAdc, floorVal + ON_MARGIN) / maxAdc);
+
+      ctx.strokeStyle = "#22c55e";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yFloor); ctx.lineTo(w - padR, yFloor); ctx.stroke();
+
+      ctx.strokeStyle = "#ef9f27";
+      ctx.beginPath(); ctx.moveTo(padL, yOn); ctx.lineTo(w - padR, yOn); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Bars
+      const step = plotW / 40;
+      const bw = Math.max(4, step * 0.68);
+      for (let i = 0; i < 40; i++) {
+        const bh = Math.max(2, (rssi[i] / maxAdc) * plotH);
+        const x = padL + i * step + (step - bw) / 2;
+        const y = padT + plotH - bh;
+        ctx.fillStyle = active[i] ? "#ef4444" : "#378add";
+        ctx.fillRect(x, y, bw, bh);
+        if (i === strongest) {
+          ctx.fillStyle = "#fca5a5";
+          ctx.fillRect(x, padT - 6, bw, 4);
+        }
+      }
+
+      // Band labels
+      ctx.fillStyle = "#7f93ab";
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      for (let b = 0; b < 5; b++) {
+        const bx = padL + (b * 8 + 4) * step;
+        ctx.fillText("BAND " + BANDS[b], bx, h - 8);
+      }
+    }
+
+    runSweep();
+    setInterval(runSweep, 950);
+    window.addEventListener("resize", drawSpectrum);
+
+    // ---- Lightbox ----
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCap = document.getElementById("lbCap");
+    document.querySelectorAll("[data-zoom]").forEach(el => {
+      el.addEventListener("click", () => {
+        lbImg.src = el.src;
+        lbCap.textContent = el.dataset.zoom || el.alt;
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+  </script>
+</body>
+</html>
